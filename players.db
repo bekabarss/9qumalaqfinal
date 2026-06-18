@@ -1,0 +1,79 @@
+{
+  "players": {
+    "P-CE950C90": {
+      "id": "P-CE950C90",
+      "name": "bekak5",
+      "accountName": "bekak5",
+      "passwordSalt": "3bae36d3eaac2107de6424462d235eb7",
+      "passwordHash": "0f6568890d23b451406a58d269b0d8677b54ba3ccedd6f3ac13abf1f736d579e",
+      "rating": 81,
+      "wins": 7,
+      "losses": 2,
+      "createdAt": "2026-05-15T16:54:37.009Z",
+      "updatedAt": "2026-06-17T12:11:56.175Z",
+      "winStreak": 5,
+      "bestWinStreak": 5
+    },
+    "P-B314BC56": {
+      "id": "P-B314BC56",
+      "name": "bekak6",
+      "rating": 20,
+      "wins": 2,
+      "losses": 5,
+      "winStreak": 0,
+      "bestWinStreak": 1,
+      "createdAt": "2026-05-15T17:14:21.384Z",
+      "updatedAt": "2026-06-17T12:11:57.373Z",
+      "accountName": "bekak6",
+      "passwordSalt": "0893eeadfc394ccc2a6c8f9d595ad42d",
+      "passwordHash": "679e743d25f54471b03feab39aed70f1395fe303b78f68193ef29b9fd72c9f50"
+    },
+    "P-E7F4B233": {
+      "id": "P-E7F4B233",
+      "name": "bahtyarsanzhar",
+      "accountName": "bahtyarsanzhar",
+      "passwordSalt": "183538fa19b0f0eb1925c637f3838b4b",
+      "passwordHash": "4f55bd4cdfa100c632a89f24dd68f3ddeb0e7b424c26ee70429f8def381fb4f1",
+      "rating": 0,
+      "wins": 0,
+      "losses": 2,
+      "winStreak": 0,
+      "bestWinStreak": 0,
+      "createdAt": "2026-05-25T08:42:43.212Z",
+      "updatedAt": "2026-05-25T08:54:37.084Z"
+    },
+    "P-0290B1B7": {
+      "id": "P-0290B1B7",
+      "name": "PLAYER",
+      "rating": 0,
+      "wins": 0,
+      "losses": 0,
+      "winStreak": 0,
+      "bestWinStreak": 0,
+      "createdAt": "2026-06-05T08:23:40.364Z",
+      "updatedAt": "2026-06-05T08:23:41.411Z"
+    },
+    "P-707CDEC0": {
+      "id": "P-707CDEC0",
+      "name": "PLAYER",
+      "rating": 0,
+      "wins": 0,
+      "losses": 0,
+      "winStreak": 0,
+      "bestWinStreak": 0,
+      "createdAt": "2026-06-15T05:54:48.119Z",
+      "updatedAt": "2026-06-15T05:54:49.262Z"
+    },
+    "P-C32BB580": {
+      "id": "P-C32BB580",
+      "name": "PLAYER",
+      "rating": 0,
+      "wins": 0,
+      "losses": 0,
+      "winStreak": 0,
+      "bestWinStreak": 0,
+      "createdAt": "2026-06-17T12:11:21.928Z",
+      "updatedAt": "2026-06-17T12:11:23.166Z"
+    }
+  }
+}

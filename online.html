@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PixelQuest: Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="lang.js"></script>
+
+    <style>
+        *{
+            box-sizing:border-box;
+        }
+
+        body.online-page{
+            padding:18px;
+            justify-content:flex-start;
+            gap:12px;
+            overflow:auto;
+        }
+
+        .topbar{
+            width:100%;
+            max-width:1040px;
+        }
+
+        .topbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:14px;
+        }
+
+        .topbar .language-switch{
+            position:static;
+            flex:0 0 auto;
+        }
+
+        .back-link,
+        .server-led{
+            padding:12px 14px;
+            color:white;
+            background:#2d2d2d;
+            border:4px solid #555;
+            box-shadow:
+                inset 2px 2px 0 rgba(255,255,255,0.12),
+                inset -2px -2px 0 rgba(0,0,0,0.45),
+                3px 3px 0 #000;
+            font-size:9px;
+            line-height:1.4;
+            text-decoration:none;
+        }
+
+        .server-led.online{
+            color:#b8ffb8;
+            border-color:#44ff44;
+        }
+
+        .server-led.waiting{
+            color:#ffe889;
+            border-color:#ffd54a;
+        }
+
+        .online-page h1{
+            margin:2px 0 6px;
+        }
+
+        .online-page .status{
+            width:100%;
+            max-width:1040px;
+            min-height:34px;
+            margin-bottom:0;
+            text-align:center;
+            line-height:1.6;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            color:white;
+            background:#171717;
+            border:3px solid #444;
+            outline:none;
+            border-radius:0;
+            font-family:'Press Start 2P', cursive;
+            font-size:10px;
+            line-height:1.5;
+            box-shadow:
+                inset 2px 2px 0 rgba(255,255,255,0.06),
+                inset -2px -2px 0 rgba(0,0,0,0.45);
+        }
+
+input:focus{
+    border-color:#1e90ff;
+}
+
+input:disabled{
+    opacity:0.75;
+    color:#d8d8d8;
+    cursor:not-allowed;
+}
+
+        .play-controls button{
+            min-height:42px;
+            padding:10px 12px;
+            font-size:8px;
+            line-height:1.4;
+        }
+
+        button.blue{
+            background:#1e90ff;
+            box-shadow:
+                inset 2px 2px 0 #66b2ff,
+                inset -2px -2px 0 #003d99,
+                3px 3px 0 #000;
+        }
+
+        button.gold{
+            color:#1b1b1b;
+            background:#ffd54a;
+            box-shadow:
+                inset 2px 2px 0 #fff2a5,
+                inset -2px -2px 0 #a56b00,
+                3px 3px 0 #000;
+        }
+
+        button:disabled{
+            opacity:0.45;
+            cursor:not-allowed;
+            transform:none;
+        }
+
+        .online-page .kazan{
+            width:420px;
+            max-width:100%;
+            margin:8px 0;
+            font-size:14px;
+            line-height:1.5;
+        }
+
+        .online-board{
+            margin:0 auto;
+        }
+
+        .hole.locked{
+            cursor:not-allowed;
+            opacity:0.78;
+        }
+
+        .hole.locked:hover{
+            transform:none;
+            border-color:#3a2418;
+        }
+
+        .hole.enemy.locked:hover{
+            border-color:#7a1e1e;
+        }
+
+        .play-controls{
+            margin-top:10px;
+            flex-wrap:wrap;
+            justify-content:center;
+        }
+
+        @media(max-width:1100px){
+            .online-page h1{
+                font-size:44px;
+            }
+
+            .online-page .board{
+                gap:7px;
+                padding:16px;
+            }
+
+            .online-page .game-board-shell .board-with-center-kazans{
+                row-gap:142px;
+            }
+
+            .online-page .hole{
+                width:66px;
+                height:66px;
+                padding:6px;
+                gap:3px;
+            }
+
+            .online-page .stone{
+                width:11px;
+                height:11px;
+            }
+        }
+
+        @media(max-width:700px){
+            body.online-page{
+                padding:14px 10px 26px;
+            }
+
+            .back-link,
+            .server-led{
+                font-size:7px;
+                padding:10px;
+            }
+
+            .online-page h1{
+                font-size:30px;
+                letter-spacing:0;
+            }
+
+            .online-page .status{
+                font-size:10px;
+            }
+
+            .online-page .board{
+                gap:4px;
+                padding:10px;
+            }
+
+            .online-page .game-board-shell .board-with-center-kazans{
+                row-gap:92px;
+            }
+
+            .online-page .hole{
+                width:38px;
+                height:38px;
+                padding:4px;
+                border-width:3px;
+                gap:2px;
+            }
+
+            .online-page .stone{
+                width:6px;
+                height:6px;
+                box-shadow:
+                    1px 1px 0 #a56b00,
+                    inset -1px -1px 0 #e29f00,
+                    inset 1px 1px 0 #fff0a8;
+            }
+
+            .hole-count{
+                font-size:8px;
+            }
+
+            .tuzdyk-mark{
+                font-size:14px;
+            }
+
+            .tuzdyk-label{
+                display:none;
+            }
+
+            .online-page .kazan{
+                font-size:10px;
+                padding:12px;
+            }
+        }
+    </style>
+</head>
+
+<body class="online-page game-page" data-title-key="online.pageTitle">
+    <div class="rotate-phone">
+        <div class="rotate-phone-panel">
+            <div class="rotate-phone-icon"></div>
+            <h2 data-i18n="common.rotateTitle">Телефонды бұрыңыз</h2>
+            <p data-i18n="common.rotateText">Ойын тақтасы көлденең экранға арналған.</p>
+            <small data-i18n="common.rotateHint">Жалғастыру үшін телефонды landscape режиміне бұрыңыз.</small>
+        </div>
+    </div>
+
+    <div class="topbar">
+        <a class="back-link" id="backLink" href="index.html" data-i18n="common.backMenu">&lt; MENU</a>
+        <div class="language-switch" data-i18n-aria-label="common.language">
+            <button type="button" data-lang-choice="kk">ҚАЗ</button>
+            <button type="button" data-lang-choice="ru">РУС</button>
+            <button type="button" data-lang-choice="en">ENG</button>
+        </div>
+        <div class="server-led waiting" id="serverLed">SERVER</div>
+    </div>
+
+    <h1>PIXEL QUEST</h1>
+    <div class="status" id="status">ОНЛАЙН</div>
+    <input id="nameInput" type="hidden">
+    <input id="roomCodeInput" type="hidden">
+
+    <section class="game-board-shell">
+        <div class="board online-board board-with-center-kazans" id="board"></div>
+        <div class="kazan-center-row" aria-live="polite">
+            <div class="kazan" id="playerKazan">СІЗДІҢ ҚАЗАНЫҢЫЗ: 0</div>
+            <div class="kazan" id="enemyKazan">ҚАРСЫЛАС ҚАЗАНЫ: 0</div>
+        </div>
+    </section>
+
+    <div class="controls play-controls">
+        <label>
+            <input id="previewToggle" type="checkbox" checked>
+            <span data-i18n="online.preview">ПОДСВЕТКА</span>
+        </label>
+
+        <button id="rematchBtn" class="blue" data-i18n="online.rematch">НОВАЯ ИГРА</button>
+    </div>
+
+<script>
+const t = (key, params) => window.PQ_LANG.t(key, params);
+const PROFILE_KEY = 'pixelquest_online_profile_simple_v1';
+const STEP_FLASH_MS = 120;
+const LAST_MOVE_GLOW_MS = 3000;
+
+const statusEl = document.getElementById('status');
+const serverLed = document.getElementById('serverLed');
+const backLink = document.getElementById('backLink');
+const nameInput = document.getElementById('nameInput');
+const roomCodeInput = document.getElementById('roomCodeInput');
+const enemyKazanEl = document.getElementById('enemyKazan');
+const playerKazanEl = document.getElementById('playerKazan');
+const boardEl = document.getElementById('board');
+const previewToggle = document.getElementById('previewToggle');
+const rematchBtn = document.getElementById('rematchBtn');
+
+let profile = loadLocalProfile();
+let events = null;
+let match = null;
+let mySide = null;
+let queued = false;
+let previewEnabled = true;
+let displayBoard = null;
+let displayKazans = null;
+let displayTuzdyks = null;
+let animatingMove = false;
+let lastAnimatedMoveSeq = 0;
+let lastShownLastMoveSeq = 0;
+let lastMoveTimer = null;
+let stepTimers = [];
+let moveAnimationToken = 0;
+let leaveSent = false;
+let connectionState = 'waiting';
+
+// Онлайн бетінің негізгі күйі:
+// profile - жергілікті ойыншы, match - сервердегі матч, display* - анимация кезінде көрсетілетін уақытша тақта.
+// Жергілікті профиль браузерде сақталады, сондықтан ойыншы аты қайта кіргенде жоғалмайды.
+function loadLocalProfile(){
+    try{
+        const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+        if(saved){
+            return {
+                id:saved.id || null,
+                name:String(saved.name || 'PLAYER').slice(0, 14),
+                rating:Number(saved.rating) || 0,
+                rank:saved.rank || null,
+                wins:Number(saved.wins) || 0,
+                losses:Number(saved.losses) || 0,
+                winStreak:Number(saved.winStreak) || 0,
+                bestWinStreak:Number(saved.bestWinStreak) || 0,
+                isRegistered:Boolean(saved.isRegistered)
+            };
+        }
+    }catch(error){
+        console.warn(error);
+    }
+
+    return { id:null, name:'PLAYER' };
+}
+
+// Профильді localStorage ішіне сақтайды.
+// Серверден рейтинг немесе тіркелу күйі жаңарса, осы функция браузердегі көшірмені де жаңартады.
+function saveLocalProfile(){
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({
+        id:profile.id,
+        name:profile.name,
+        rating:profile.rating,
+        rank:profile.rank,
+        wins:profile.wins,
+        losses:profile.losses,
+        winStreak:profile.winStreak,
+        bestWinStreak:profile.bestWinStreak,
+        isRegistered:profile.isRegistered
+    }));
+}
+
+// Экрандағы негізгі статус мәтінін ауыстырады.
+function setStatus(text){
+    statusEl.innerText = text;
+}
+
+// Онлайн анимацияларда тастарды бір-бірлеп көрсету үшін кідіріс береді.
+function sleep(ms){
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Сервер индикаторын жаңартады: online - байланыс бар, waiting/offline - сервер жауап бермей тұр.
+function setServerState(state){
+    connectionState = state;
+    serverLed.classList.remove('online', 'waiting');
+    if(state === 'online'){
+        serverLed.innerText = t('online.serverOn');
+        serverLed.classList.add('online');
+    }else{
+        serverLed.innerText = t('online.serverOff');
+        serverLed.classList.add('waiting');
+    }
+}
+
+function getLeaveWarning(){
+    return t('online.leaveWarning');
+}
+
+// Ойыншы атын қауіпсіз форматқа келтіреді.
+// Тіркелген аккаунтта серверден келген тұрақты ат сақталады, жасырын профильде input мәні қолданылады.
+function cleanName(){
+    if(profile.isRegistered && profile.name){
+        nameInput.value = profile.name;
+        return profile.name;
+    }
+
+    profile.name = (nameInput.value || 'PLAYER').trim().slice(0, 14) || 'PLAYER';
+    saveLocalProfile();
+    return profile.name;
+}
+
+// Барлық POST API сұрауларына ортақ функция.
+// Сервер ok:false немесе HTTP error қайтарса, оны exception ретінде көтереді.
+async function api(path, data){
+    const response = await fetch(path, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body:JSON.stringify(data || {})
+    });
+
+    const payload = await response.json();
+    if(!response.ok || payload.ok === false){
+        throw new Error(payload.error || 'SERVER ERROR');
+    }
+
+    return payload;
+}
+
+// Ойыншыны сервермен синхрондайды және SSE live-арнасын ашады.
+// Онлайн ойын басталар алдында міндетті түрде шақырылады.
+async function syncPlayer(){
+    cleanName();
+
+    const payload = await api('/api/player', {
+        playerId:profile.id,
+        name:profile.name
+    });
+
+    profile = {
+        ...profile,
+        ...payload.player
+    };
+
+    saveLocalProfile();
+    updateProfileUI(payload.player);
+    connectEvents();
+    setServerState('online');
+
+    return payload.player;
+}
+
+function updateProfileUI(player){
+    const current = player || profile;
+    nameInput.value = profile.name || current.name || 'PLAYER';
+}
+
+// Server-Sent Events байланысын ашады.
+// Сервер matched/state оқиғаларын жібергенде, клиент match күйін бірден жаңартады.
+function connectEvents(){
+    if(!profile.id || events){
+        return;
+    }
+
+    events = new EventSource(`/events?playerId=${encodeURIComponent(profile.id)}`);
+
+    events.addEventListener('hello', () => {
+        setServerState('online');
+    });
+
+    events.addEventListener('matched', event => {
+        const data = JSON.parse(event.data);
+        applyMatch(data.match, data.side);
+    });
+
+    events.addEventListener('state', event => {
+        const data = JSON.parse(event.data);
+        if(!match || data.match.id === match.id){
+            applyMatch(data.match);
+        }
+    });
+
+    events.onerror = () => {
+        setServerState('offline');
+    };
+}
+
+// Матчтағы side бойынша ойыншыны қайтарады.
+function getPlayer(side){
+    if(!match || !match.players){
+        return null;
+    }
+
+    return match.players[side] || null;
+}
+
+// 0 болса 1, 1 болса 0 қайтарады. Екі ойыншыға арналған қысқа көмекші.
+function getOpponent(side){
+    return side === 1 ? 0 : 1;
+}
+
+// Қазан атауы мен статусқа шығатын қысқа ойыншы атын дайындайды.
+function shortName(player){
+    return player ? String(player.name || 'PLAYER').toUpperCase() : 'WAIT';
+}
+
+// Серверден келген жаңа матч күйін қолданады және қажет болса жүріс анимациясын бастайды.
+function applyMatch(nextMatch, side){
+    const previousMatch = match;
+
+    match = nextMatch;
+
+    if(side === 0 || side === 1){
+        mySide = side;
+    }else if(match && match.players){
+        const index = match.players.findIndex(player => player && player.id === profile.id);
+        if(index !== -1){
+            mySide = index;
+        }
+    }
+
+    queued = false;
+
+    const me = getPlayer(mySide);
+    if(me){
+        profile = {
+            ...profile,
+            ...me
+        };
+        saveLocalProfile();
+        updateProfileUI(me);
+    }
+
+    if(!previousMatch || previousMatch.id !== nextMatch.id || nextMatch.moveNumber === 0){
+        moveAnimationToken++;
+        animatingMove = false;
+        displayBoard = null;
+        displayKazans = null;
+        displayTuzdyks = null;
+        lastAnimatedMoveSeq = 0;
+        lastShownLastMoveSeq = 0;
+        clearStepHighlights();
+        clearLastMoveHighlight();
+    }
+
+    if(animatingMove &&
+        previousMatch &&
+        previousMatch.id === nextMatch.id &&
+        nextMatch.lastMove &&
+        nextMatch.lastMove.seq === lastAnimatedMoveSeq){
+        updateStatusFromMatch();
+        return;
+    }
+
+    if(shouldAnimateMove(previousMatch, nextMatch)){
+        displayBoard = [...previousMatch.board];
+        displayKazans = [...previousMatch.kazans];
+        displayTuzdyks = [...previousMatch.tuzdyks];
+        animatingMove = true;
+
+        render({ showLastMove:false });
+        updateStatusFromMatch();
+        animateNewMove(previousMatch, nextMatch);
+        return;
+    }
+
+    displayBoard = null;
+    displayKazans = null;
+    displayTuzdyks = null;
+    animatingMove = false;
+
+    render();
+    updateStatusFromMatch();
+}
+
+// Жаңа сервер күйінде анимация көрсету керек пе, соны анықтайды.
+// Бір жүріс екі рет анимацияланбауы үшін lastAnimatedMoveSeq тексеріледі.
+function shouldAnimateMove(previousMatch, nextMatch){
+    return Boolean(
+        previousMatch &&
+        nextMatch &&
+        previousMatch.id === nextMatch.id &&
+        nextMatch.lastMove &&
+        nextMatch.lastMove.seq &&
+        nextMatch.lastMove.seq > lastAnimatedMoveSeq &&
+        previousMatch.moveNumber !== nextMatch.moveNumber
+    );
+}
+
+// Матч күйіне қарай статус мәтінін таңдайды: кезек, күту, жеңіс, жеңіліс, тең ойын.
+function updateStatusFromMatch(){
+    if(!match){
+        setStatus(queued ? t('online.autoQueue') : t('online.status'));
+        return;
+    }
+
+    if(match.status === 'waiting'){
+        setStatus(t('online.roomWaiting', { code:match.code }));
+        return;
+    }
+
+    if(match.gameOver){
+        if(match.winner === null){
+            setStatus(t('online.gameOverDraw'));
+        }else if(match.winner === mySide){
+            const gain = match.mode === 'rated' && match.ratingResult ? match.ratingResult.winnerGain : 0;
+            const bonus = match.mode === 'rated' && match.ratingResult ? match.ratingResult.winBonus : 0;
+            const bonusText = bonus > 0 ? ` +${bonus} STREAK` : '';
+            setStatus(match.mode === 'rated' ? t('online.ratedWin', { gain, bonus:bonusText }) : t('online.casualWin'));
+        }else{
+            const penalty = match.mode === 'rated' && match.ratingResult ? match.ratingResult.lossPenalty : 0;
+            setStatus(penalty > 0 ? t('online.ratedLoss', { penalty }) : t('online.casualLoss'));
+        }
+        return;
+    }
+
+    if(match.turn === mySide){
+        setStatus(t('online.yourTurn'));
+    }else{
+        setStatus(t('online.enemyTurn'));
+    }
+}
+
+// Қазір ойыншы берілуі мүмкін белсенді партияда ма, соны тексереді.
+function isActiveMatch(){
+    return Boolean(match && match.status === 'playing' && !match.gameOver && mySide !== null);
+}
+
+// Бет жабылғанда серверге leave жіберу керек пе, соны анықтайды.
+// Кезекте тұрған ойыншы да, аяқталмаған матчтағы ойыншы да серверден шығарылуы керек.
+function shouldLeaveOnlineState(){
+    return Boolean((match && !match.gameOver) || queued);
+}
+
+// Бет жабылғанда белсенді матчты серверге дұрыс тапсыру үшін keepalive/beacon сұрауын жібереді.
+function sendLeaveKeepalive(){
+    if(leaveSent || !profile.id || !shouldLeaveOnlineState()){
+        return;
+    }
+
+    leaveSent = true;
+
+    const payload = JSON.stringify({
+        playerId:profile.id,
+        matchId:match ? match.id : null
+    });
+
+    if(navigator.sendBeacon){
+        const blob = new Blob([payload], { type:'application/json' });
+        navigator.sendBeacon('/api/leave', blob);
+        return;
+    }
+
+    fetch('/api/leave', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body:payload,
+        keepalive:true
+    }).catch(() => {});
+}
+
+function confirmSurrenderIfNeeded(){
+    return !isActiveMatch() || confirm(getLeaveWarning());
+}
+
+// Тақта қатарларын ойыншы жағына қарай аударады.
+// Егер mySide === 1 болса, өзінің отаулары бәрібір төменгі қатарда көрінеді.
+function getDisplayRows(){
+    if(mySide === 1){
+        return {
+            top:[8, 7, 6, 5, 4, 3, 2, 1, 0],
+            bottom:[9, 10, 11, 12, 13, 14, 15, 16, 17]
+        };
+    }
+
+    return {
+        top:[17, 16, 15, 14, 13, 12, 11, 10, 9],
+        bottom:[0, 1, 2, 3, 4, 5, 6, 7, 8]
+    };
+}
+
+// Сервердегі board индексін экрандағы DOM индексіне айналдырады.
+// Бұл hover, анимация және соңғы жүріс белгісі үшін қажет.
+function getDomIndex(boardIndex){
+    const rows = getDisplayRows();
+    const topIndex = rows.top.indexOf(boardIndex);
+    if(topIndex !== -1){
+        return topIndex;
+    }
+
+    const bottomIndex = rows.bottom.indexOf(boardIndex);
+    if(bottomIndex !== -1){
+        return 9 + bottomIndex;
+    }
+
+    return -1;
+}
+
+// Берілген отау көрсетілген ойыншыға тиесілі ме, соны тексереді.
+function isOwnHole(index, side){
+    if(side === 0){
+        return index >= 0 && index <= 8;
+    }
+
+    return index >= 9 && index <= 17;
+}
+
+// Анимация жүріп жатса, нақты match.board емес, уақытша displayBoard көрсетіледі.
+function getRenderBoard(){
+    if(displayBoard){
+        return displayBoard;
+    }
+
+    return match ? match.board : Array(18).fill(9);
+}
+
+// Қазан үшін де анимациялық уақытша күй қолданылады.
+function getRenderKazans(){
+    if(displayKazans){
+        return displayKazans;
+    }
+
+    return match ? match.kazans : [0, 0];
+}
+
+// Тұздықтар анимация кезінде previousMatch күйінен көрсетілуі мүмкін.
+function getRenderTuzdyks(){
+    if(displayTuzdyks){
+        return displayTuzdyks;
+    }
+
+    return match ? match.tuzdyks : [null, null];
+}
+
+// Отау тұздық болса, оның иесін табады.
+function getTuzdykOwner(index, tuzdyks = getRenderTuzdyks()){
+    if(!tuzdyks){
+        return null;
+    }
+
+    if(tuzdyks[0] === index){
+        return 0;
+    }
+
+    if(tuzdyks[1] === index){
+        return 1;
+    }
+
+    return null;
+}
+
+function isTuzdyk(index, tuzdyks = getRenderTuzdyks()){
+    return getTuzdykOwner(index, tuzdyks) !== null;
+}
+
+// Ойыншы осы отаумен дәл қазір жүре ала ма, барлық клиенттік шартты тексереді.
+// Сервер бәрібір қайта тексереді, бұл тек UI-ды ыңғайлы ету үшін.
+function canMove(index){
+    return match &&
+        !animatingMove &&
+        match.status === 'playing' &&
+        !match.gameOver &&
+        mySide !== null &&
+        match.turn === mySide &&
+        isOwnHole(index, mySide) &&
+        match.board[index] > 0;
+}
+
+// Онлайн тақтаны салады.
+// Қатарлар mySide бойынша аударылады, сондықтан ойыншы өз отауларын төменнен көреді.
+function render(options = {}){
+    const rows = getDisplayRows();
+    const board = getRenderBoard();
+
+    boardEl.innerHTML = '';
+
+    rows.top.forEach(index => {
+        const hole = document.createElement('div');
+        hole.className = 'hole enemy locked';
+        renderStones(hole, board[index], index);
+        boardEl.appendChild(hole);
+    });
+
+    rows.bottom.forEach(index => {
+        const hole = document.createElement('div');
+        hole.className = 'hole';
+        if(!canMove(index)){
+            hole.classList.add('locked');
+        }
+
+        renderStones(hole, board[index], index);
+        hole.onclick = () => makeMove(index);
+        hole.onmouseenter = () => showPreview(index);
+        hole.onmouseleave = clearPreview;
+        boardEl.appendChild(hole);
+    });
+
+    if(options.showLastMove !== false){
+        renderLastMove();
+    }
+
+    updateKazans();
+    rematchBtn.disabled = !match || match.mode !== 'casual' || match.status === 'waiting';
+}
+
+// Бір отаудың ішіндегі тастарды немесе тұздық белгісін салады.
+function renderStones(element, count, index){
+    element.innerHTML = '';
+    const tuzdyks = getRenderTuzdyks();
+
+    element.classList.toggle('tuzdyk', isTuzdyk(index, tuzdyks));
+    element.classList.toggle('player-tuzdyk', tuzdyks[mySide ?? 0] === index);
+    element.classList.toggle('bot-tuzdyk', tuzdyks[getOpponent(mySide ?? 0)] === index);
+
+    if(isTuzdyk(index, tuzdyks)){
+        const mark = document.createElement('div');
+        mark.className = 'tuzdyk-mark';
+        mark.innerText = 'Т';
+
+        const label = document.createElement('div');
+        label.className = 'tuzdyk-label';
+        label.innerText = 'ТҰЗ';
+
+        element.appendChild(mark);
+        element.appendChild(label);
+        return;
+    }
+
+    const visible = Math.min(count || 0, 9);
+    for(let i = 0; i < visible; i++){
+        const stone = document.createElement('div');
+        stone.className = 'stone';
+        element.appendChild(stone);
+    }
+
+    if(count > 9){
+        const label = document.createElement('div');
+        label.className = 'hole-count';
+        label.innerText = count;
+        element.appendChild(label);
+    }
+}
+
+function kazanTitle(text, count){
+    return text.replace(new RegExp('\\s*:?\\s*' + count + '\\s*$'), '').trim();
+}
+
+// Қазандағы тастарды толық қайта салмайды: барын сақтап, тек жаңа тастарды бір-бірлеп қосады.
+function renderKazan(element, labelText, count){
+    const safeCount = count || 0;
+
+    let label = element.querySelector('.kazan-label');
+    if(!label){
+        label = document.createElement('div');
+        label.className = 'kazan-label';
+        element.appendChild(label);
+    }
+    label.innerText = kazanTitle(labelText, safeCount);
+
+    let balls = element.querySelector('.kazan-balls');
+    if(!balls){
+        balls = document.createElement('div');
+        balls.className = 'kazan-balls';
+        element.appendChild(balls);
+    }
+
+    const visible = Math.min(safeCount, 82);
+    while(balls.children.length > visible){
+        balls.lastElementChild.remove();
+    }
+
+    const start = balls.children.length;
+    for(let i = start; i < visible; i++){
+        const ball = document.createElement('div');
+        ball.className = 'stone kazan-stone';
+        ball.style.setProperty('--stone-delay', `${(i - start) * 45}ms`);
+        balls.appendChild(ball);
+    }
+
+    let total = element.querySelector('.kazan-total');
+    if(!total){
+        total = document.createElement('div');
+        total.className = 'kazan-total';
+        element.appendChild(total);
+    }
+    total.innerText = safeCount;
+}
+
+// Қазан атауларын және ішіндегі тастарды ағымдағы көрсетіліп тұрған күймен жаңартады.
+function updateKazans(){
+    if(!match){
+        renderKazan(enemyKazanEl, t('online.enemyKazan', { count:0 }), 0);
+        renderKazan(playerKazanEl, t('online.playerKazan', { count:0 }), 0);
+        return;
+    }
+
+    const kazans = getRenderKazans();
+    const enemySide = getOpponent(mySide ?? 0);
+    const enemyCount = kazans[enemySide];
+    const playerCount = kazans[mySide ?? 0];
+
+    renderKazan(enemyKazanEl, t('online.namedKazan', {
+        name:shortName(getPlayer(enemySide)),
+        count:enemyCount
+    }), enemyCount);
+    renderKazan(playerKazanEl, t('online.namedKazan', {
+        name:shortName(getPlayer(mySide ?? 0)),
+        count:playerCount
+    }), playerCount);
+}
+
+// Қарсыластың соңғы жүрісін қысқа уақытқа белгілейді.
+// Егер жүріс анимациясы жүріп жатса, белгі кейін көрсетіледі.
+function renderLastMove(){
+    if(animatingMove || displayBoard){
+        return;
+    }
+
+    if(!match || !match.lastMove || match.lastMove.player === mySide){
+        return;
+    }
+
+    if(match.lastMove.seq && match.lastMove.seq <= lastShownLastMoveSeq){
+        return;
+    }
+
+    lastShownLastMoveSeq = match.lastMove.seq || lastShownLastMoveSeq;
+    showLastOpponentMove(match.lastMove);
+}
+
+// Жүріс жолындағы уақытша жарқылдарды тазалайды.
+function clearStepHighlights(){
+    stepTimers.forEach(timer => clearTimeout(timer));
+    stepTimers = [];
+
+    document.querySelectorAll('.hole').forEach(hole => {
+        hole.classList.remove('move-step');
+    });
+}
+
+// Анимация кезінде бір ғана отауды қайта салу үшін қолданылады.
+function updateRenderedHole(boardIndex){
+    const holes = document.querySelectorAll('.hole');
+    const hole = holes[getDomIndex(boardIndex)];
+    const board = getRenderBoard();
+
+    if(hole){
+        renderStones(hole, board[boardIndex], boardIndex);
+    }
+}
+
+// Тас өткен отауды қысқа уақытқа жарық қылады.
+function flashMoveStep(boardIndex){
+    const holes = document.querySelectorAll('.hole');
+    const hole = holes[getDomIndex(boardIndex)];
+
+    if(!hole){
+        return;
+    }
+
+    hole.classList.add('move-step');
+
+    const timer = setTimeout(() => {
+        hole.classList.remove('move-step');
+    }, STEP_FLASH_MS + 80);
+
+    stepTimers.push(timer);
+}
+
+// Соңғы жүріс белгісін және оған байланысты таймерді тазалайды.
+function clearLastMoveHighlight(){
+    if(lastMoveTimer){
+        clearTimeout(lastMoveTimer);
+        lastMoveTimer = null;
+    }
+
+    document.querySelectorAll('.hole').forEach(hole => {
+        hole.classList.remove('bot-source', 'bot-target', 'safe', 'capture');
+    });
+}
+
+// Қарсыластың соңғы жүрісінің бастапқы және соңғы отауын бояйды.
+function showLastOpponentMove(lastMove){
+    clearLastMoveHighlight();
+
+    const holes = document.querySelectorAll('.hole');
+    const source = holes[getDomIndex(lastMove.source)];
+    const target = holes[getDomIndex(lastMove.target)];
+
+    if(source){
+        source.classList.add('bot-source');
+    }
+
+    if(target){
+        target.classList.add('bot-target');
+        target.classList.add(lastMove.captured > 0 || lastMove.createdTuzdyk ? 'capture' : 'safe');
+    }
+
+    lastMoveTimer = setTimeout(clearLastMoveHighlight, LAST_MOVE_GLOW_MS);
+}
+
+// Қарсыластың немесе серверден келген жүрісті боттағыдай отау-отау бойынша көрсетеді.
+async function animateNewMove(previousMatch, nextMatch){
+    const lastMove = nextMatch.lastMove;
+    const token = ++moveAnimationToken;
+
+    lastAnimatedMoveSeq = lastMove.seq;
+    clearPreview();
+    clearStepHighlights();
+    clearLastMoveHighlight();
+
+    try{
+        displayBoard = [...previousMatch.board];
+        displayKazans = [...previousMatch.kazans];
+        displayTuzdyks = [...previousMatch.tuzdyks];
+
+        render({ showLastMove:false });
+
+        const stones = displayBoard[lastMove.source];
+        if(!stones || stones <= 0){
+            return;
+        }
+
+        flashMoveStep(lastMove.source);
+        displayBoard[lastMove.source] = stones === 1 ? 0 : 1;
+        updateRenderedHole(lastMove.source);
+
+        let current = lastMove.source;
+        const toMove = stones === 1 ? 1 : stones - 1;
+
+        await sleep(STEP_FLASH_MS);
+
+        for(let i = 0; i < toMove; i++){
+            if(token !== moveAnimationToken){
+                return;
+            }
+
+            current = (current + 1) % 18;
+            flashMoveStep(current);
+
+            const tuzdykOwner = getTuzdykOwner(current, displayTuzdyks);
+            if(tuzdykOwner !== null){
+                displayKazans[tuzdykOwner]++;
+                updateKazans();
+            }else{
+                displayBoard[current]++;
+                updateRenderedHole(current);
+            }
+
+            await sleep(STEP_FLASH_MS);
+        }
+
+        if(token !== moveAnimationToken){
+            return;
+        }
+
+        if(lastMove.captured > 0 || lastMove.createdTuzdyk){
+            await sleep(230);
+        }
+
+        displayBoard = [...nextMatch.board];
+        displayKazans = [...nextMatch.kazans];
+        displayTuzdyks = [...nextMatch.tuzdyks];
+        render({ showLastMove:false });
+    }finally{
+        if(token !== moveAnimationToken){
+            return;
+        }
+
+        displayBoard = null;
+        displayKazans = null;
+        displayTuzdyks = null;
+        animatingMove = false;
+        clearStepHighlights();
+        render({ showLastMove:false });
+        updateStatusFromMatch();
+
+        if(lastMove.player !== mySide){
+            lastShownLastMoveSeq = lastMove.seq || lastShownLastMoveSeq;
+            showLastOpponentMove(lastMove);
+        }else{
+            clearLastMoveHighlight();
+        }
+    }
+}
+
+// Hover preview үшін соңғы тас түсетін отауды есептейді.
+function getFinalIndex(index){
+    if(!match){
+        return null;
+    }
+
+    const stones = match.board[index];
+    if(!stones){
+        return null;
+    }
+
+    let current = index;
+    const toMove = stones === 1 ? 1 : stones - 1;
+    for(let i = 0; i < toMove; i++){
+        current = (current + 1) % 18;
+    }
+
+    return current;
+}
+
+// Ойыншы отауға тінтуір апарғанда жүрістің соңғы отауын көрсетеді.
+function showPreview(index){
+    if(!previewEnabled || !canMove(index)){
+        return;
+    }
+
+    clearPreview();
+    const finalIndex = getFinalIndex(index);
+    const holes = document.querySelectorAll('.hole');
+    const domIndex = getDomIndex(finalIndex);
+
+    if(holes[domIndex]){
+        holes[domIndex].classList.add('preview');
+    }
+}
+
+function clearPreview(){
+    document.querySelectorAll('.hole').forEach(hole => {
+        hole.classList.remove('preview');
+    });
+}
+
+// Ойыншы жүрісін серверге жібереді.
+// Нақты ереже тексерісі және match жаңарту серверде орындалады.
+async function makeMove(index){
+    if(!canMove(index)){
+        return;
+    }
+
+    try{
+        setStatus(t('online.move'));
+        const payload = await api('/api/move', {
+            playerId:profile.id,
+            matchId:match.id,
+            index
+        });
+        applyMatch(payload.match);
+    }catch(error){
+        setStatus(error.message);
+    }
+}
+
+// Рейтингтік/автоматты матч іздеу.
+// Сервер бірден қарсылас тапса match қайтарады, таппаса ойыншы queue ішінде қалады.
+async function startAutoMatch(){
+    try{
+        await syncPlayer();
+        match = null;
+        mySide = null;
+        queued = true;
+        render();
+        setStatus(t('online.autoQueue'));
+
+        const payload = await api('/api/queue', {
+            playerId:profile.id,
+            name:cleanName()
+        });
+
+        if(payload.status === 'matched'){
+            applyMatch(payload.match, payload.side);
+        }else{
+            setStatus(t('online.autoQueue'));
+        }
+    }catch(error){
+        queued = false;
+        setStatus(error.message.includes('fetch') ? t('online.startServer') : error.message);
+        setServerState('offline');
+    }
+}
+
+// Достық ойынға бөлме ашады және room code арқылы екінші ойыншыны күтеді.
+async function createRoom(){
+    try{
+        await syncPlayer();
+        queued = false;
+
+        const payload = await api('/api/room/create', {
+            playerId:profile.id,
+            name:cleanName()
+        });
+
+        applyMatch(payload.match, payload.side);
+    }catch(error){
+        setStatus(error.message.includes('fetch') ? t('online.startServer') : error.message);
+        setServerState('offline');
+    }
+}
+
+// Дайын room code арқылы бөлмеге қосылады.
+async function joinRoom(){
+    try{
+        await syncPlayer();
+        queued = false;
+
+        const payload = await api('/api/room/join', {
+            playerId:profile.id,
+            name:cleanName(),
+            code:roomCodeInput.value
+        });
+
+        applyMatch(payload.match, payload.side);
+    }catch(error){
+        setStatus(error.message.includes('fetch') ? t('online.startServer') : error.message);
+        setServerState('offline');
+    }
+}
+
+// Casual матч біткеннен кейін сол қарсыласпен жаңа партия сұрайды.
+async function rematch(){
+    if(!match){
+        return;
+    }
+
+    try{
+        const payload = await api('/api/rematch', {
+            playerId:profile.id,
+            matchId:match.id
+        });
+        applyMatch(payload.match);
+    }catch(error){
+        setStatus(error.message);
+    }
+}
+
+// Бет URL параметрімен ашылса, бірден керек әрекетті бастайды:
+// ?mode=auto, ?mode=create немесе ?mode=join&code=xxxxxx.
+async function runStartupAction(){
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+
+    if(!action){
+        setStatus(t('online.chooseMode'));
+        return;
+    }
+
+    if(action === 'auto'){
+        await startAutoMatch();
+    }else if(action === 'create'){
+        await createRoom();
+    }else if(action === 'join'){
+        roomCodeInput.value = String(params.get('code') || '').replace(/\D/g, '').slice(0, 6);
+        await joinRoom();
+    }
+
+    window.history.replaceState(null, '', 'online.html');
+}
+
+rematchBtn.addEventListener('click', rematch);
+backLink.addEventListener('click', event => {
+    if(!confirmSurrenderIfNeeded()){
+        event.preventDefault();
+        return;
+    }
+
+    sendLeaveKeepalive();
+});
+
+window.addEventListener('beforeunload', event => {
+    if(leaveSent || !isActiveMatch()){
+        return;
+    }
+
+    event.preventDefault();
+    event.returnValue = getLeaveWarning();
+    return getLeaveWarning();
+});
+
+window.addEventListener('pagehide', () => {
+    sendLeaveKeepalive();
+});
+
+nameInput.addEventListener('input', () => {
+    cleanName();
+});
+
+roomCodeInput.addEventListener('input', () => {
+    roomCodeInput.value = roomCodeInput.value.replace(/\D/g, '').slice(0, 6);
+});
+
+previewToggle.addEventListener('change', () => {
+    previewEnabled = previewToggle.checked;
+    clearPreview();
+});
+
+window.addEventListener('pq:langchange', () => {
+    setServerState(connectionState);
+    render();
+    updateStatusFromMatch();
+});
+
+nameInput.value = profile.name;
+updateProfileUI(profile);
+render();
+
+syncPlayer().then(() => {
+    runStartupAction().catch(error => {
+        setStatus(error.message);
+    });
+}).catch(error => {
+    console.warn(error);
+    setServerState('offline');
+    setStatus(t('online.startServer'));
+});
+</script>
+</body>
+</html>

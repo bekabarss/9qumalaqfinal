@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PixelQuest: Оқыту</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="lang.js"></script>
+
+    <style>
+        body{
+            overflow:auto;
+            padding:40px 0;
+            justify-content:flex-start;
+            gap:14px;
+        }
+
+        .back-link{
+            position:fixed;
+            top:20px;
+            left:20px;
+
+            color:white;
+            text-decoration:none;
+
+            padding:12px 14px;
+
+            background:#2d2d2d;
+            border:4px solid #555;
+
+            font-size:9px;
+
+            box-shadow:
+                inset 2px 2px 0 rgba(255,255,255,0.12),
+                inset -2px -2px 0 rgba(0,0,0,0.55),
+                3px 3px 0 #000;
+
+            z-index:10;
+        }
+
+        .tutorial-box{
+            width:1050px;
+            max-width:94vw;
+
+            padding:28px;
+
+            background:#33281d;
+
+            border:8px solid #2e1c14;
+
+            box-shadow:
+                inset 4px 4px 0 #4d3528,
+                inset -4px -4px 0 #1d110c,
+                8px 8px 0 #050505;
+
+            position:relative;
+            overflow:hidden;
+        }
+
+        .tutorial-box::after{
+            content:"";
+            position:absolute;
+            left:24px;
+            right:24px;
+            bottom:14px;
+            height:6px;
+            opacity:0.24;
+            background:
+                repeating-linear-gradient(90deg, var(--gold) 0 10px, transparent 10px 20px, #a46b2f 20px 30px, transparent 30px 40px);
+            pointer-events:none;
+        }
+
+        .tutorial-title{
+            margin:0 0 12px;
+
+            text-align:center;
+
+            font-size:34px;
+            color:#ffd54a;
+
+            text-shadow:4px 4px 0 #000;
+        }
+
+        .tutorial-subtitle{
+            text-align:center;
+            font-size:10px;
+            color:#d0d0d0;
+            margin-bottom:24px;
+            line-height:1.8;
+        }
+
+        .tabs{
+            display:flex;
+            justify-content:center;
+            flex-wrap:wrap;
+            gap:10px;
+
+            margin-bottom:24px;
+        }
+
+        .tab{
+            padding:12px 14px;
+
+            background:#2d2d2d;
+            color:white;
+
+            border:4px solid #555;
+
+            font-family:'Press Start 2P', cursive;
+            font-size:9px;
+
+            cursor:pointer;
+
+            box-shadow:
+                inset 2px 2px 0 rgba(255,255,255,0.12),
+                inset -2px -2px 0 rgba(0,0,0,0.55),
+                3px 3px 0 #000;
+        }
+
+        .tab.active{
+            background:#5a3928;
+            border-color:#a46b2f;
+            color:#ffd54a;
+        }
+
+        .lesson-layout{
+            display:grid;
+            grid-template-columns:minmax(0, 1fr) 560px;
+            gap:24px;
+            align-items:start;
+        }
+
+        .panel{
+            background:#1b1b1b;
+
+            border:5px solid #3a2418;
+
+            padding:22px;
+
+            box-shadow:
+                inset 4px 4px 0 #2c2c2c,
+                inset -4px -4px 0 #111;
+        }
+
+        .panel h2{
+            margin:0 0 18px;
+
+            color:#ffd54a;
+            font-size:19px;
+            line-height:1.5;
+
+            text-shadow:3px 3px 0 #000;
+        }
+
+        .panel p,
+        .panel li{
+            font-size:10px;
+            line-height:1.9;
+            color:#e5e5e5;
+        }
+
+        .task{
+            margin-top:18px;
+            padding:14px;
+
+            background:#2d2d2d;
+
+            border-left:5px solid #ffd54a;
+
+            font-size:10px;
+            line-height:1.8;
+            color:#fff1bd;
+        }
+
+        .message{
+            min-height:50px;
+
+            margin-top:16px;
+            padding:14px;
+
+            background:#111;
+
+            border:4px solid #555;
+
+            font-size:10px;
+            line-height:1.7;
+            color:#d0d0d0;
+        }
+
+        .message.good{
+            border-color:#44ff44;
+            color:#b8ffb8;
+        }
+
+        .message.bad{
+            border-color:#ff4444;
+            color:#ffb8b8;
+        }
+
+        .message.info{
+            border-color:#4da6ff;
+            color:#b8dcff;
+        }
+
+        .trainer{
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:14px;
+            padding:18px;
+            background:#241a14;
+            border:5px solid #3a2418;
+            box-shadow:
+                inset 4px 4px 0 #2c2c2c,
+                inset -4px -4px 0 #111;
+        }
+
+        .score-row{
+            width:100%;
+
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+
+            font-size:9px;
+            color:#ffd54a;
+        }
+
+        .small-kazan{
+            flex:1;
+
+            padding:10px;
+
+            text-align:center;
+
+            background:#33281d;
+            border:4px solid #a46b2f;
+
+            box-shadow:
+                inset 3px 3px 0 #4d3528,
+                inset -3px -3px 0 #1d110c;
+        }
+
+        .mini-board{
+            width:100%;
+            display:grid;
+            grid-template-columns:repeat(9, 44px);
+            justify-content:center;
+            gap:8px;
+
+            padding:18px;
+
+            background:#5a3928;
+
+            border:8px solid #2e1c14;
+
+            box-shadow:
+                inset 4px 4px 0 #7a513c,
+                inset -4px -4px 0 #24150f;
+        }
+
+        .mini-hole{
+            width:44px;
+            height:44px;
+
+            position:relative;
+
+            background:#1b1b1b;
+
+            border:4px solid #3a2418;
+
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            grid-template-rows:repeat(3,1fr);
+            gap:2px;
+            padding:5px;
+
+            color:#ffd54a;
+            font-size:10px;
+
+            cursor:pointer;
+
+            box-shadow:
+                inset -3px -3px 0 #111,
+                inset 3px 3px 0 #2c2c2c;
+
+            user-select:none;
+            transition:
+                transform 0.1s,
+                border-color 0.35s,
+                box-shadow 0.35s,
+                opacity 0.35s;
+        }
+
+        .mini-hole .stone{
+            width:7px;
+            height:7px;
+            justify-self:center;
+            align-self:center;
+            box-shadow:
+                1px 1px 0 #a56b00,
+                inset -1px -1px 0 #e29f00,
+                inset 1px 1px 0 #fff0a8;
+        }
+
+        .mini-hole .hole-count{
+            font-size:7px;
+        }
+
+        .mini-hole .tuzdyk-mark{
+            font-size:16px;
+        }
+
+        .mini-hole .tuzdyk-label{
+            font-size:5px;
+        }
+
+        .mini-hole.enemy{
+            border-color:#7a1e1e;
+        }
+
+        .mini-hole.disabled{
+            cursor:not-allowed;
+            opacity:.75;
+        }
+
+        .mini-hole.can-click:hover{
+            transform:translateY(-2px);
+            border-color:#ffcc44;
+        }
+
+        .mini-hole.selected{
+            border-color:#4da6ff !important;
+            box-shadow:
+                0 0 14px rgba(77,166,255,.85),
+                inset -3px -3px 0 #111,
+                inset 3px 3px 0 #2c2c2c;
+        }
+
+        .mini-hole.last{
+            border-color:#44ff44 !important;
+            box-shadow:
+                0 0 14px rgba(68,255,68,.85),
+                inset -3px -3px 0 #111,
+                inset 3px 3px 0 #2c2c2c;
+        }
+
+        .mini-hole.capture{
+            border-color:#ff4444 !important;
+            box-shadow:
+                0 0 16px rgba(255,68,68,.9),
+                inset -3px -3px 0 #111,
+                inset 3px 3px 0 #2c2c2c;
+        }
+
+        .mini-hole.tuz{
+            border-color:#b000ff !important;
+            color:white;
+            text-shadow:2px 2px 0 #000;
+        }
+
+        .mini-hole.hint{
+            animation:pulseHint .7s infinite alternate;
+        }
+
+        @keyframes pulseHint{
+            from{
+                transform:scale(1);
+            }
+
+            to{
+                transform:scale(1.08);
+            }
+        }
+
+        .trainer-controls{
+            width:100%;
+
+            display:grid;
+            grid-template-columns:1fr 1fr 1fr;
+            gap:10px;
+        }
+
+        .trainer-controls button{
+            font-size:8px;
+            padding:12px 8px;
+        }
+
+        .bottom-nav{
+            margin-top:24px;
+
+            display:flex;
+            justify-content:space-between;
+            gap:16px;
+        }
+
+        .bottom-nav button{
+            width:180px;
+        }
+
+        @media(max-width:950px){
+            .lesson-layout{
+                grid-template-columns:1fr;
+            }
+
+            .trainer{
+                margin-top:10px;
+            }
+        }
+
+        @media(max-width:700px){
+            body{
+                padding:58px 10px 24px;
+            }
+
+            .tutorial-box{
+                padding:22px 14px;
+            }
+
+            .tutorial-title{
+                font-size:24px;
+            }
+
+            .tabs{
+                gap:7px;
+            }
+
+            .tab{
+                padding:10px 9px;
+                font-size:7px;
+            }
+
+            .trainer{
+                padding:12px;
+            }
+
+            .mini-board{
+                grid-template-columns:repeat(9, minmax(0, 1fr));
+                gap:4px;
+                padding:10px;
+            }
+
+            .mini-hole{
+                width:100%;
+                height:auto;
+                aspect-ratio:1;
+                padding:3px;
+                border-width:3px;
+            }
+
+            .mini-hole .stone{
+                width:5px;
+                height:5px;
+            }
+
+            .trainer-controls,
+            .bottom-nav{
+                gap:8px;
+            }
+
+            .bottom-nav button{
+                width:140px;
+                font-size:8px;
+            }
+        }
+    </style>
+</head>
+<body class="tutorial-page" data-title-key="tutorial.pageTitle">
+
+<div class="language-switch" data-i18n-aria-label="common.language">
+    <button type="button" data-lang-choice="kk">ҚАЗ</button>
+    <button type="button" data-lang-choice="ru">РУС</button>
+    <button type="button" data-lang-choice="en">ENG</button>
+</div>
+
+<a class="back-link" href="index.html" data-i18n="common.backMenu">← МӘЗІР</a>
+
+<main class="tutorial-box">
+    <h1 class="tutorial-title" data-i18n="tutorial.title">ОҚЫТУ</h1>
+
+    <div class="tutorial-subtitle" data-i18n="tutorial.subtitle">
+        ТОҒЫЗҚҰМАЛАҚ ЕРЕЖЕЛЕРІН ИНТЕРАКТИВТІ ҮЙРЕНУ
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="lesson-layout">
+        <section class="panel">
+            <h2 id="lessonTitle"></h2>
+            <div id="lessonText"></div>
+            <div class="task" id="lessonTask"></div>
+            <div class="message info" id="message"></div>
+        </section>
+
+        <section class="trainer">
+            <div class="score-row">
+                <div class="small-kazan" id="enemyKazan">ҚАРСЫЛАС: 0</div>
+                <div class="small-kazan" id="playerKazan">СІЗ: 0</div>
+            </div>
+
+            <div class="mini-board" id="miniBoard"></div>
+
+            <div class="trainer-controls">
+                <button onclick="showHint()" data-i18n="tutorial.hint">ПОДСКАЗКА</button>
+                <button onclick="autoShow()" data-i18n="tutorial.show">ПОКАЗАТЬ</button>
+                <button onclick="resetLesson()" data-i18n="tutorial.reset">СБРОС</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="bottom-nav">
+        <button onclick="prevLesson()" data-i18n="tutorial.prev">НАЗАД</button>
+        <button onclick="nextLesson()" data-i18n="tutorial.next">ДАЛЬШЕ</button>
+    </div>
+</main>
+
+<script>
+    const t = (key, params) => window.PQ_LANG.t(key, params);
+    let lessons = window.PQ_LANG.getLessons();
+    let currentLesson = 0;
+    let board = [];
+    let kazans = [0,0];
+    let tuzdyks = [null, null];
+    let locked = false;
+    let lastMove = null;
+    let hintLevel = 0;
+
+    const miniBoard = document.getElementById("miniBoard");
+    const message = document.getElementById("message");
+    const tabs = document.getElementById("tabs");
+
+    // Сабақ анимациясында қысқа кідіріс жасауға арналған көмекші.
+    function sleep(ms){
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // board индексін mini-board ішіндегі DOM орнына айналдырады.
+    // Жоғарғы қатар кері бағытта салынғандықтан, 9..17 бөлек есептеледі.
+    function getDomIndex(boardIndex){
+        if(boardIndex >= 9){
+            return 17 - boardIndex;
+        }
+
+        return 9 + boardIndex;
+    }
+
+    // Отаудың ішкі нөмірі: 0..8. Тұздық ережесінде бірдей нөмірді салыстыруға керек.
+    function getOtauNumber(index){
+        return index % 9;
+    }
+
+    function isNinthHole(index){
+        return getOtauNumber(index) === 8;
+    }
+
+    // Берілген отау player үшін қарсы жақта ма, соны анықтайды.
+    function isOpponentHole(index, player){
+        if(player === 0){
+            return index >= 9 && index <= 17;
+        }
+
+        return index >= 0 && index <= 8;
+    }
+
+    // Отау тұздық болса, иесін қайтарады.
+    function getTuzdykOwner(index){
+        if(tuzdyks[0] === index) return 0;
+        if(tuzdyks[1] === index) return 1;
+
+        return null;
+    }
+
+    function isTuzdyk(index){
+        return getTuzdykOwner(index) !== null;
+    }
+
+    // Сабақ ішіндегі ағымдағы күй бойынша тұздық ашу шартын тексереді.
+    function canCreateTuzdyk(index, player){
+        if(!isOpponentHole(index, player)) return false;
+        if(tuzdyks[player] !== null) return false;
+        if(isNinthHole(index)) return false;
+        if(board[index] !== 3) return false;
+
+        const opponent = player === 0 ? 1 : 0;
+
+        if(tuzdyks[opponent] !== null){
+            if(getOtauNumber(tuzdyks[opponent]) === getOtauNumber(index)){
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Сабақ нәтижесін бағалау үшін жүріске дейінгі/кейінгі күй көшірмесін жасайды.
+    function cloneState(){
+        return {
+            board:[...board],
+            kazans:[...kazans],
+            tuzdyks:[...tuzdyks]
+        };
+    }
+
+    // Тапсырма астындағы хабарламаны good/bad/info стилімен көрсетеді.
+    function setMessage(text, type="info"){
+        message.className = "message " + type;
+        message.innerHTML = text;
+    }
+
+    // Оқытудағы кішкентай қазан есептерін жаңартады.
+    function updateKazans(){
+        document.getElementById("playerKazan").innerText = t("tutorial.player", { count:kazans[0] });
+        document.getElementById("enemyKazan").innerText = t("tutorial.enemy", { count:kazans[1] });
+    }
+
+    // Сабақ атауларынан жоғарғы tab батырмаларын жасайды.
+    function renderTabs(){
+        tabs.innerHTML = "";
+
+        lessons.forEach((lesson, index) => {
+            const tab = document.createElement("button");
+            tab.className = "tab";
+            tab.type = "button";
+            tab.innerText = lesson.tab;
+            tab.onclick = () => openLesson(index);
+            tabs.appendChild(tab);
+        });
+    }
+
+    // Mini-board толық қайта салынады: алдымен қарсылас, кейін ойыншы қатары.
+    function renderBoard(){
+        miniBoard.innerHTML = "";
+
+        for(let i = 17; i >= 9; i--){
+            createHole(i, true);
+        }
+
+        for(let i = 0; i < 9; i++){
+            createHole(i, false);
+        }
+
+        updateKazans();
+        applyHighlights();
+    }
+
+    // Бір mini отауды жасайды және оны басуға болатынын анықтайды.
+    function createHole(index, enemy){
+        const cell = document.createElement("div");
+
+        cell.className = "mini-hole";
+        cell.dataset.index = index;
+
+        if(enemy){
+            cell.classList.add("enemy");
+        }
+
+        renderMiniStones(cell, index);
+
+        if(index <= 8 && board[index] > 0 && !locked && !isTuzdyk(index)){
+            cell.classList.add("can-click");
+            cell.onclick = () => chooseHole(index);
+        }else{
+            cell.classList.add("disabled");
+        }
+
+        miniBoard.appendChild(cell);
+    }
+
+    // Mini отаудың ішіндегі тастарды немесе тұздық белгісін салады.
+    function renderMiniStones(cell, index){
+        cell.innerHTML = "";
+        cell.classList.toggle("tuz", isTuzdyk(index));
+
+        if(isTuzdyk(index)){
+            const mark = document.createElement("div");
+            mark.className = "tuzdyk-mark";
+            mark.innerText = "Т";
+
+            const label = document.createElement("div");
+            label.className = "tuzdyk-label";
+            label.innerText = "ТҰЗ";
+
+            cell.appendChild(mark);
+            cell.appendChild(label);
+            return;
+        }
+
+        const count = board[index] || 0;
+        const visible = Math.min(count, 9);
+
+        for(let i = 0; i < visible; i++){
+            const stone = document.createElement("div");
+            stone.className = "stone";
+            cell.appendChild(stone);
+        }
+
+        if(count > 9){
+            const label = document.createElement("div");
+            label.className = "hole-count";
+            label.innerText = count;
+            cell.appendChild(label);
+        }
+    }
+
+    // Анимация кезінде бір ғана mini отауды жаңарту үшін керек.
+    function updateCell(index){
+        const holes = document.querySelectorAll(".mini-hole");
+        const dom = getDomIndex(index);
+
+        if(!holes[dom]) return;
+
+        renderMiniStones(holes[dom], index);
+    }
+
+    // Таңдалған, соңғы, алынған және hint белгілерін өшіреді.
+    function clearHighlights(){
+        document.querySelectorAll(".mini-hole").forEach(h => {
+            h.classList.remove("selected", "last", "capture", "hint");
+        });
+    }
+
+    // Hint көрсететін отауды жарық қылады.
+    function markHint(index){
+        const holes = document.querySelectorAll(".mini-hole");
+        const dom = getDomIndex(index);
+
+        if(holes[dom]){
+            holes[dom].classList.add("hint");
+        }
+    }
+
+    // Соңғы жүріс бойынша бастапқы және соңғы отауды бояйды.
+    function applyHighlights(){
+        clearHighlights();
+
+        if(!lastMove) return;
+
+        const holes = document.querySelectorAll(".mini-hole");
+
+        const sourceDom = getDomIndex(lastMove.source);
+        const targetDom = getDomIndex(lastMove.target);
+
+        if(holes[sourceDom]){
+            holes[sourceDom].classList.add("selected");
+        }
+
+        if(holes[targetDom]){
+            if(lastMove.capture || lastMove.createdTuzdyk){
+                holes[targetDom].classList.add("capture");
+            }else{
+                holes[targetDom].classList.add("last");
+            }
+        }
+    }
+
+    // Таңдалған сабақты ашады, мәтінін ауыстырады және күйін бастапқыға қайтарады.
+    function openLesson(index){
+        currentLesson = index;
+
+        document.querySelectorAll(".tab").forEach((tab, i) => {
+            tab.classList.toggle("active", i === currentLesson);
+        });
+
+        const lesson = lessons[currentLesson];
+
+        document.getElementById("lessonTitle").innerText = lesson.title;
+        document.getElementById("lessonText").innerHTML = lesson.text;
+        document.getElementById("lessonTask").innerText = lesson.task;
+
+        resetLesson();
+    }
+
+    // Сабақтың тақта/қазан/тұздық күйін lang.js ішіндегі бастапқы дерекке қайтарады.
+    function resetLesson(){
+        const lesson = lessons[currentLesson];
+
+        board = [...lesson.board];
+        kazans = [...lesson.kazans];
+        tuzdyks = [...lesson.tuzdyks];
+
+        locked = false;
+        lastMove = null;
+        hintLevel = 0;
+
+        setMessage(t("tutorial.choosePit"), "info");
+        renderBoard();
+    }
+
+    // Hint әр басылған сайын нақтырақ болады: алдымен қатар, кейін мақсат, соңында дұрыс отау.
+    function showHint(){
+        const lesson = lessons[currentLesson];
+        const level = Math.min(hintLevel, lesson.hints.length - 1);
+
+        setMessage(lesson.hints[level], "info");
+
+        clearHighlights();
+
+        if(level === 0){
+            for(let i = 0; i < 9; i++){
+                if(board[i] > 0 && !isTuzdyk(i)){
+                    markHint(i);
+                }
+            }
+        }
+
+        if(level === 1 && lesson.target !== undefined){
+            markHint(lesson.target);
+        }
+
+        if(level >= 2){
+            lesson.correct.forEach(index => markHint(index));
+        }
+
+        hintLevel++;
+    }
+
+    // "Көрсету" батырмасы дұрыс жүрісті автоматты орындап береді.
+    async function autoShow(){
+        const lesson = lessons[currentLesson];
+
+        if(locked) return;
+
+        await chooseHole(lesson.correct[0], true);
+    }
+
+    // Сабақ үшін таңдалған отау дұрыс жауаптар тізімінде бар ма.
+    function isCorrectMove(index, lesson){
+        return lesson.correct.includes(index);
+    }
+
+    // Ойыншы отау таңдағанда жүрісті бастайды.
+    // forced=true болса, бұл autoShow, сондықтан қате тексерісі өткізіледі.
+    async function chooseHole(index, forced=false){
+        const lesson = lessons[currentLesson];
+
+        if(locked) return;
+
+        if(!isCorrectMove(index, lesson) && !forced){
+            setMessage(t("tutorial.notQuite"), "bad");
+
+            const holes = document.querySelectorAll(".mini-hole");
+            const dom = getDomIndex(index);
+
+            if(holes[dom]){
+                holes[dom].classList.add("capture");
+                setTimeout(() => holes[dom].classList.remove("capture"), 500);
+            }
+
+            return;
+        }
+
+        locked = true;
+
+        setMessage(t("tutorial.moving"), "info");
+
+        const result = await animateMove(index, 0);
+        const ok = evaluateLesson(lesson, result);
+
+        if(ok){
+            setMessage(lesson.success, "good");
+        }else{
+            setMessage(lesson.fail, "bad");
+        }
+    }
+
+    // Сабақтағы негізгі жүріс анимациясы.
+    // Нәтижесінде evaluateLesson қолданатын captured/createdTuzdyk/lastIndex сияқты деректер қайтады.
+    async function animateMove(index, player){
+        const before = cloneState();
+
+        clearHighlights();
+
+        let stones = board[index];
+
+        if(stones <= 0){
+            return {
+                before,
+                after:cloneState(),
+                selected:index,
+                captured:0,
+                createdTuzdyk:false,
+                tuzdykCollected:0,
+                lastIndex:index
+            };
+        }
+
+        board[index] = stones === 1 ? 0 : 1;
+        updateCell(index);
+
+        let cur = index;
+        let toMove = stones === 1 ? 1 : stones - 1;
+
+        let captured = 0;
+        let createdTuzdyk = false;
+        let tuzdykCollected = 0;
+        let lastWasTuzdyk = false;
+
+        lastMove = {
+            source:index,
+            target:index,
+            capture:false,
+            createdTuzdyk:false
+        };
+
+        applyHighlights();
+
+        await sleep(250);
+
+        for(let i = 0; i < toMove; i++){
+            cur = (cur + 1) % 18;
+
+            const owner = getTuzdykOwner(cur);
+
+            if(owner !== null){
+                kazans[owner]++;
+                tuzdykCollected++;
+                lastWasTuzdyk = true;
+                updateKazans();
+            }else{
+                board[cur]++;
+                lastWasTuzdyk = false;
+                updateCell(cur);
+            }
+
+            lastMove.target = cur;
+            lastMove.capture = false;
+            lastMove.createdTuzdyk = false;
+
+            applyHighlights();
+
+            await sleep(230);
+        }
+
+        if(!lastWasTuzdyk){
+            if(canCreateTuzdyk(cur, player)){
+                createdTuzdyk = true;
+                captured = board[cur];
+
+                await sleep(350);
+
+                tuzdyks[player] = cur;
+                kazans[player] += captured;
+                board[cur] = 0;
+
+                updateCell(cur);
+                updateKazans();
+
+                lastMove.capture = true;
+                lastMove.createdTuzdyk = true;
+                applyHighlights();
+            }else if(player === 0 && cur >= 9 && cur <= 17 && board[cur] % 2 === 0){
+                captured = board[cur];
+
+                await sleep(350);
+
+                kazans[0] += captured;
+                board[cur] = 0;
+
+                updateCell(cur);
+                updateKazans();
+
+                lastMove.capture = true;
+                applyHighlights();
+            }else if(player === 1 && cur >= 0 && cur <= 8 && board[cur] % 2 === 0){
+                captured = board[cur];
+
+                await sleep(350);
+
+                kazans[1] += captured;
+                board[cur] = 0;
+
+                updateCell(cur);
+                updateKazans();
+
+                lastMove.capture = true;
+                applyHighlights();
+            }
+        }
+
+        return {
+            before,
+            after:cloneState(),
+            selected:index,
+            captured,
+            createdTuzdyk,
+            tuzdykCollected,
+            lastIndex:cur
+        };
+    }
+
+    // Тақтаның күтілген күйге дәл тең екенін тексереді.
+    function arraysEqual(a, b){
+        if(!a || !b) return false;
+        if(a.length !== b.length) return false;
+
+        for(let i = 0; i < a.length; i++){
+            if(a[i] !== b[i]) return false;
+        }
+
+        return true;
+    }
+
+    // Сабақ типіне қарай нәтиженің дұрыс-бұрысын бағалайды.
+    // Әр lesson.type жеке оқу мақсатын білдіреді: exact, capture, tuzdyk, defense және т.б.
+    function evaluateLesson(lesson, result){
+        if(lesson.type === "exact"){
+            return arraysEqual(board, lesson.expectedBoard);
+        }
+
+        if(lesson.type === "capture"){
+            return result.captured === lesson.expectedCapture && kazans[0] >= lesson.expectedCapture;
+        }
+
+        if(lesson.type === "tuzdyk"){
+            return result.createdTuzdyk && tuzdyks[0] === lesson.expectedTuzdyk;
+        }
+
+        if(lesson.type === "autoTuzdyk"){
+            return result.tuzdykCollected > 0 && kazans[0] === lesson.expectedKazan;
+        }
+
+        if(lesson.type === "noTuzdyk"){
+            return !result.createdTuzdyk &&
+                   tuzdyks[0] === null &&
+                   board[lesson.expectedPit] === lesson.expectedCount;
+        }
+
+        if(lesson.type === "defense"){
+            return !hasImmediateTuzdykThreat(1);
+        }
+
+        if(lesson.type === "endgame"){
+            return kazans[0] >= lesson.expectedKazan;
+        }
+
+        return false;
+    }
+
+    // Қорғаныс сабағында уақытша тақтада тұздық қаупін есептеу үшін қолданылады.
+    function canCreateTuzdykOnState(index, player, tempBoard, tempTuzdyks){
+        if(!isOpponentHole(index, player)) return false;
+        if(tempTuzdyks[player] !== null) return false;
+        if(getOtauNumber(index) === 8) return false;
+        if(tempBoard[index] !== 3) return false;
+
+        const opponent = player === 0 ? 1 : 0;
+
+        if(tempTuzdyks[opponent] !== null){
+            if(getOtauNumber(tempTuzdyks[opponent]) === getOtauNumber(index)){
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Уақытша тұздық массиві бойынша иесін табады.
+    function getTuzdykOwnerOnState(index, tempTuzdyks){
+        if(tempTuzdyks[0] === index) return 0;
+        if(tempTuzdyks[1] === index) return 1;
+
+        return null;
+    }
+
+    // Қарсылас келесі жүрісте бірден тұздық аша ала ма, соны модельдейді.
+    function hasImmediateTuzdykThreat(player){
+        const start = player === 0 ? 0 : 9;
+        const end = player === 0 ? 8 : 17;
+
+        for(let move = start; move <= end; move++){
+            if(board[move] <= 0) continue;
+            if(getTuzdykOwner(move) !== null) continue;
+
+            let tempBoard = [...board];
+            let tempTuzdyks = [...tuzdyks];
+
+            let stones = tempBoard[move];
+
+            tempBoard[move] = stones === 1 ? 0 : 1;
+
+            let cur = move;
+            let toMove = stones === 1 ? 1 : stones - 1;
+
+            for(let i = 0; i < toMove; i++){
+                cur = (cur + 1) % 18;
+
+                const owner = getTuzdykOwnerOnState(cur, tempTuzdyks);
+
+                if(owner === null){
+                    tempBoard[cur]++;
+                }
+            }
+
+            if(canCreateTuzdykOnState(cur, player, tempBoard, tempTuzdyks)){
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Келесі сабаққа өтеді, соңына жетсе басына оралады.
+    function nextLesson(){
+        currentLesson++;
+
+        if(currentLesson >= lessons.length){
+            currentLesson = 0;
+        }
+
+        openLesson(currentLesson);
+    }
+
+    // Алдыңғы сабаққа өтеді, басында тұрса соңғы сабаққа оралады.
+    function prevLesson(){
+        currentLesson--;
+
+        if(currentLesson < 0){
+            currentLesson = lessons.length - 1;
+        }
+
+        openLesson(currentLesson);
+    }
+
+    window.addEventListener("pq:langchange", () => {
+        lessons = window.PQ_LANG.getLessons();
+
+        if(currentLesson >= lessons.length){
+            currentLesson = 0;
+        }
+
+        renderTabs();
+        openLesson(currentLesson);
+    });
+
+    renderTabs();
+    openLesson(0);
+</script>
+</body>
+</html>

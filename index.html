@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PixelQuest: Main Menu</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="lang.js"></script>
+
+    <style>
+        *{
+            box-sizing:border-box;
+        }
+
+        body{
+            margin:0;
+            min-height:100vh;
+            background:var(--bg);
+            color:var(--text);
+            font-family:var(--pixel-font);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            overflow:hidden;
+        }
+
+        .menu{
+            width:650px;
+            max-width:90vw;
+            padding:34px;
+            background:var(--panel);
+            border:8px solid var(--wood-dark);
+            box-shadow:
+                inset 4px 4px 0 #4d3528,
+                inset -4px -4px 0 #1d110c,
+                8px 8px 0 #050505;
+            position:relative;
+            overflow:hidden;
+        }
+
+        .menu::before{
+            content:"";
+            position:absolute;
+            inset:10px;
+            border:3px solid rgba(255,255,255,0.10);
+            pointer-events:none;
+        }
+
+        .menu::after{
+            content:"";
+            position:absolute;
+            left:22px;
+            right:22px;
+            bottom:14px;
+            height:6px;
+            opacity:0.28;
+            background:
+                repeating-linear-gradient(90deg, var(--gold) 0 10px, transparent 10px 20px, #a46b2f 20px 30px, transparent 30px 40px);
+            pointer-events:none;
+        }
+
+        .title{
+            margin:0 0 14px 0;
+            text-align:center;
+            font-size:52px;
+            line-height:1.2;
+            letter-spacing:0;
+            color:#ffffff;
+            text-shadow:
+                4px 4px 0 #000,
+                0 0 15px rgba(255,255,255,0.15);
+        }
+
+        .game-title{
+            margin-bottom:34px;
+            text-align:center;
+            color:#ffd54a;
+            font-size:13px;
+            line-height:1.8;
+            text-shadow:3px 3px 0 #000;
+        }
+
+        .menu-buttons{
+            width:420px;
+            max-width:100%;
+            margin:0 auto;
+            display:flex;
+            flex-direction:column;
+            gap:18px;
+        }
+
+        .menu-btn{
+            width:100%;
+            padding:18px 20px;
+            display:block;
+            font-family:'Press Start 2P', cursive;
+            font-size:13px;
+            line-height:1.35;
+            text-align:center;
+            text-decoration:none;
+            color:white;
+            background:#2d2d2d;
+            border:4px solid #555;
+            cursor:pointer;
+            box-shadow:
+                inset 3px 3px 0 rgba(255,255,255,0.10),
+                inset -3px -3px 0 rgba(0,0,0,0.45),
+                4px 4px 0 #000;
+            transition:0.05s;
+            border-radius:0;
+        }
+
+        .menu-btn:hover{
+            transform:translateY(-2px);
+            background:#383838;
+            box-shadow:
+                inset 3px 3px 0 rgba(255,255,255,0.13),
+                inset -3px -3px 0 rgba(0,0,0,0.5),
+                4px 6px 0 #000;
+        }
+
+        .menu-btn:active{
+            transform:translate(2px,2px);
+            box-shadow:
+                inset 3px 3px 0 rgba(0,0,0,0.55),
+                2px 2px 0 #000;
+        }
+
+        .menu-btn.locked{
+            opacity:0.48;
+            cursor:not-allowed;
+        }
+
+        .menu-btn.locked:hover{
+            transform:none;
+            background:#2d2d2d;
+            box-shadow:
+                inset 3px 3px 0 rgba(255,255,255,0.10),
+                inset -3px -3px 0 rgba(0,0,0,0.45),
+                4px 4px 0 #000;
+        }
+
+        .bot{
+            background:#d83a2e;
+            border-color:#7a140d;
+            box-shadow:
+                inset 2px 2px 0 #ff7b70,
+                inset -2px -2px 0 #7a140d,
+                4px 4px 0 #000;
+        }
+
+        .tutorial{
+            border-color:#a46b2f;
+            background:#5a3928;
+            box-shadow:
+                inset 3px 3px 0 #7a513c,
+                inset -3px -3px 0 #24150f,
+                4px 4px 0 #000;
+        }
+
+        .online{
+            border-color:#1e90ff;
+        }
+
+        .rating{
+            border-color:#ffd54a;
+        }
+
+        .menu-message{
+            min-height:22px;
+            margin:18px auto 0;
+            width:420px;
+            max-width:100%;
+            color:#ffb0a9;
+            font-size:9px;
+            line-height:1.6;
+            text-align:center;
+        }
+
+        .footer{
+            margin-top:26px;
+            text-align:center;
+            color:#aaa;
+            font-size:8px;
+            line-height:1.8;
+        }
+
+        .corner{
+            position:fixed;
+            width:170px;
+            height:170px;
+            opacity:0.12;
+            background:
+                linear-gradient(90deg, transparent 40%, #a46b2f 40%, #a46b2f 60%, transparent 60%),
+                linear-gradient(0deg, transparent 40%, #a46b2f 40%, #a46b2f 60%, transparent 60%);
+            image-rendering:pixelated;
+            pointer-events:none;
+        }
+
+        .corner.left{
+            left:35px;
+            top:35px;
+        }
+
+        .corner.right{
+            right:35px;
+            bottom:35px;
+        }
+
+        .modal{
+            position:fixed;
+            inset:0;
+            z-index:10;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:24px;
+            overflow:auto;
+            background:rgba(0,0,0,0.72);
+        }
+
+        .modal[hidden]{
+            display:none;
+        }
+
+        .dialog{
+            width:600px;
+            max-width:100%;
+            max-height:calc(100vh - 48px);
+            overflow:auto;
+            position:relative;
+            padding:28px;
+            background:#2f261d;
+            border:7px solid #1d110c;
+            box-shadow:
+                inset 4px 4px 0 #4d3528,
+                inset -4px -4px 0 #130b08,
+                8px 8px 0 #000;
+        }
+
+        .dialog::before{
+            content:"";
+            position:absolute;
+            inset:10px;
+            border:3px solid rgba(255,255,255,0.08);
+            pointer-events:none;
+        }
+
+        .modal-close{
+            position:absolute;
+            top:12px;
+            right:12px;
+            z-index:2;
+            width:38px;
+            height:38px;
+            padding:0;
+            color:white;
+            background:#d83a2e;
+            border:4px solid #7a140d;
+            box-shadow:
+                inset 2px 2px 0 #ff7b70,
+                inset -2px -2px 0 #7a140d,
+                3px 3px 0 #000;
+            font-family:'Press Start 2P', cursive;
+            font-size:11px;
+            cursor:pointer;
+        }
+
+        .panel-title{
+            position:relative;
+            z-index:1;
+            margin:0 46px 16px 0;
+            color:#ffd54a;
+            font-size:15px;
+            line-height:1.5;
+            text-shadow:2px 2px 0 #000;
+        }
+
+        .profile-summary,
+        .stat-grid,
+        .leaderboard,
+        .auth-panel,
+        .online-actions{
+            position:relative;
+            z-index:1;
+        }
+
+        .profile-summary{
+            min-height:108px;
+            margin-bottom:14px;
+            padding:18px 20px;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            gap:9px;
+            background:#1b1b1b;
+            border:4px solid #3a2418;
+            box-shadow:
+                inset -3px -3px 0 #111,
+                inset 3px 3px 0 #2c2c2c;
+        }
+
+        .profile-name{
+            color:#ffd54a;
+            font-size:12px;
+            line-height:1.5;
+            overflow-wrap:anywhere;
+            text-shadow:2px 2px 0 #000;
+        }
+
+        .rating-line,
+        .rank-line{
+            font-size:16px;
+            line-height:1.6;
+            color:#f4f4f4;
+        }
+
+        .rank-line{
+            color:#b8ffb8;
+        }
+
+        .stat-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+            margin-bottom:14px;
+        }
+
+        .stat-cell,
+        .leader-row{
+            min-height:42px;
+            padding:10px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            background:#1b1b1b;
+            border:3px solid #3a2418;
+            box-shadow:
+                inset -3px -3px 0 #111,
+                inset 3px 3px 0 #2c2c2c;
+            font-size:8px;
+            line-height:1.5;
+        }
+
+        .stat-cell span,
+        .leader-row span{
+            color:#aaa;
+        }
+
+        .stat-cell strong,
+        .leader-row strong{
+            color:white;
+            text-align:right;
+            overflow-wrap:anywhere;
+        }
+
+        .leaderboard{
+            display:grid;
+            gap:8px;
+            margin-bottom:14px;
+        }
+
+        .leaderboard-panel{
+            position:relative;
+            z-index:1;
+            margin-bottom:14px;
+            padding:16px;
+            background:#241a14;
+            border:5px solid #a46b2f;
+            box-shadow:
+                inset 3px 3px 0 #4d3528,
+                inset -3px -3px 0 #130b08,
+                4px 4px 0 #000;
+        }
+
+        .leaderboard-panel::before{
+            content:"";
+            position:absolute;
+            left:12px;
+            right:12px;
+            top:9px;
+            height:4px;
+            opacity:0.35;
+            background:
+                repeating-linear-gradient(90deg, var(--gold) 0 8px, transparent 8px 16px, #a46b2f 16px 24px, transparent 24px 32px);
+            pointer-events:none;
+        }
+
+        .leaderboard-title{
+            margin:0 0 12px;
+            padding-top:8px;
+            color:var(--gold);
+            font-size:9px;
+            line-height:1.5;
+            text-align:center;
+            text-shadow:2px 2px 0 #000;
+        }
+
+        .leaderboard-panel .leaderboard{
+            margin-bottom:0;
+        }
+
+        .leaderboard-panel .leader-row{
+            display:grid;
+            grid-template-columns:34px minmax(0, 1fr) auto;
+            justify-content:initial;
+        }
+
+        .leader-row .leader-place{
+            color:var(--gold);
+        }
+
+        .leader-row .leader-name{
+            color:white;
+            overflow-wrap:anywhere;
+        }
+
+        .leader-row .leader-score{
+            color:#b8ffb8;
+            text-align:right;
+        }
+
+        .leader-row.top-leader{
+            border-color:var(--gold);
+            background:#221c13;
+        }
+
+        .leader-row.empty{
+            justify-content:center;
+            color:#aaa;
+        }
+
+        .leaderboard-panel .leader-row.empty{
+            display:flex;
+        }
+
+        .auth-panel{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+            margin-bottom:14px;
+        }
+
+        .auth-panel[hidden],
+        .logout-area[hidden]{
+            display:none;
+        }
+
+        .auth-field{
+            display:block;
+            color:#dedede;
+            font-size:8px;
+            line-height:1.5;
+        }
+
+        .auth-field span{
+            display:block;
+            margin-bottom:6px;
+        }
+
+        .auth-field input,
+        .room-code-field{
+            width:100%;
+            padding:11px 10px;
+            color:white;
+            background:#171717;
+            border:3px solid #444;
+            outline:none;
+            border-radius:0;
+            font-family:'Press Start 2P', cursive;
+            font-size:10px;
+            line-height:1.5;
+            box-shadow:
+                inset 2px 2px 0 rgba(255,255,255,0.06),
+                inset -2px -2px 0 rgba(0,0,0,0.45);
+        }
+
+        .auth-field input:focus,
+        .room-code-field:focus{
+            border-color:#1e90ff;
+        }
+
+        .auth-buttons{
+            grid-column:1 / -1;
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+        }
+
+        .panel-status{
+            position:relative;
+            z-index:1;
+            min-height:24px;
+            color:#aaa;
+            font-size:8px;
+            line-height:1.6;
+            text-align:center;
+        }
+
+        .panel-status.error{
+            color:#ff9b9b;
+        }
+
+        .auth-btn,
+        .online-action,
+        .logout-btn{
+            min-height:46px;
+            padding:11px 12px;
+            color:white;
+            border:4px solid #555;
+            border-radius:0;
+            background:#2d2d2d;
+            font-family:'Press Start 2P', cursive;
+            font-size:8px;
+            line-height:1.45;
+            cursor:pointer;
+            box-shadow:
+                inset 2px 2px 0 rgba(255,255,255,0.12),
+                inset -2px -2px 0 rgba(0,0,0,0.45),
+                3px 3px 0 #000;
+        }
+
+        .auth-btn.register,
+        .online-action.match{
+            color:#1b1b1b;
+            background:#ffd54a;
+            border-color:#a56b00;
+            box-shadow:
+                inset 2px 2px 0 #fff2a5,
+                inset -2px -2px 0 #a56b00,
+                3px 3px 0 #000;
+        }
+
+        .auth-btn.login,
+        .online-action.room-create{
+            background:#1e90ff;
+            border-color:#003d99;
+            box-shadow:
+                inset 2px 2px 0 #66b2ff,
+                inset -2px -2px 0 #003d99,
+                3px 3px 0 #000;
+        }
+
+        .logout-area{
+            position:relative;
+            z-index:1;
+            margin-bottom:14px;
+        }
+
+        .logout-btn{
+            width:100%;
+            background:#5a3928;
+            border-color:#a46b2f;
+            box-shadow:
+                inset 2px 2px 0 #7a513c,
+                inset -2px -2px 0 #24150f,
+                3px 3px 0 #000;
+        }
+
+        .online-actions{
+            display:grid;
+            gap:10px;
+        }
+
+        .online-action.match{
+            min-height:72px;
+            font-size:14px;
+        }
+
+        .room-actions{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+        }
+
+        .room-code-field{
+            text-align:center;
+            letter-spacing:0;
+        }
+
+        .auth-btn:hover,
+        .online-action:hover,
+        .logout-btn:hover,
+        .modal-close:hover{
+            transform:translateY(-2px);
+        }
+
+        .auth-btn:active,
+        .online-action:active,
+        .logout-btn:active,
+        .modal-close:active{
+            transform:translate(2px,2px);
+        }
+
+        .auth-btn:disabled,
+        .online-action:disabled{
+            opacity:0.45;
+            cursor:not-allowed;
+            transform:none;
+        }
+
+        @media(max-width:700px){
+            body{
+                overflow:auto;
+            }
+
+            .menu{
+                padding:28px 20px;
+            }
+
+            .title{
+                font-size:34px;
+            }
+
+            .game-title{
+                font-size:9px;
+            }
+
+            .menu-btn{
+                font-size:9px;
+                padding:15px 12px;
+            }
+
+            .modal{
+                align-items:flex-start;
+                padding:14px 10px;
+            }
+
+            .dialog{
+                max-height:none;
+                padding:22px 14px 16px;
+                border-width:5px;
+            }
+
+            .modal-close{
+                width:34px;
+                height:34px;
+                top:9px;
+                right:9px;
+            }
+
+            .panel-title{
+                font-size:11px;
+            }
+
+            .profile-name{
+                font-size:9px;
+            }
+
+            .rating-line,
+            .rank-line{
+                font-size:12px;
+            }
+
+            .stat-grid,
+            .auth-panel,
+            .auth-buttons,
+            .room-actions{
+                grid-template-columns:1fr;
+            }
+
+            .leaderboard-panel .leader-row{
+                grid-template-columns:28px minmax(0, 1fr);
+            }
+
+            .leader-row .leader-score{
+                grid-column:2;
+                text-align:left;
+            }
+
+            .online-action.match{
+                min-height:60px;
+                font-size:11px;
+            }
+        }
+    </style>
+</head>
+<body class="menu-page" data-title-key="menu.pageTitle">
+
+    <div class="language-switch" data-i18n-aria-label="common.language">
+        <button type="button" data-lang-choice="kk">ҚАЗ</button>
+        <button type="button" data-lang-choice="ru">РУС</button>
+        <button type="button" data-lang-choice="en">ENG</button>
+    </div>
+
+    <div class="corner left"></div>
+    <div class="corner right"></div>
+
+    <main class="menu">
+        <h1 class="title">PIXEL<br>QUEST</h1>
+
+        <div class="game-title" data-i18n-html="menu.gameTitle">
+            ТОҒЫЗҚҰМАЛАҚ<br>
+            ҰЛТТЫҚ ОЙЫН СИМУЛЯТОРЫ
+        </div>
+
+        <div class="menu-buttons">
+            <a class="menu-btn bot" href="bot.html" data-i18n="menu.bot">
+                БОТҚА ҚАРСЫ ОЙНАУ
+            </a>
+
+            <a class="menu-btn tutorial" href="tutorial.html" data-i18n="menu.tutorial">
+                ОҚЫТУ / ЕРЕЖЕЛЕР
+            </a>
+
+            <button class="menu-btn online" id="onlineButton" type="button" data-i18n="menu.online">
+                ОНЛАЙН ОЙЫН
+            </button>
+
+            <button class="menu-btn rating" id="ratingButton" type="button" data-i18n="menu.rating">
+                РЕЙТИНГ / ПРОФИЛЬ
+            </button>
+        </div>
+
+        <div class="menu-message" id="menuMessage"></div>
+
+        <div class="footer">
+            v1.0 | PRE-DEFENSE BUILD<br>
+            PIXELQUEST: TOGYZQUMALAQ
+        </div>
+    </main>
+
+    <div class="modal" id="onlineModal" hidden>
+        <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="onlineDialogTitle">
+            <button class="modal-close" data-close-modal type="button" aria-label="Закрыть" data-i18n-aria-label="common.close">X</button>
+            <h2 class="panel-title" id="onlineDialogTitle" data-i18n="menu.onlineTitle">ОНЛАЙН</h2>
+
+            <div class="profile-summary">
+                <div class="profile-name" id="onlineName">АККАУНТ НЕ ВЫБРАН</div>
+                <div class="rating-line"><span data-i18n="menu.ratingLabel">Рейтинг</span> - <span id="onlineRating">---</span></div>
+                <div class="rank-line" id="onlineRank">БЕЗ РАНГА</div>
+            </div>
+
+            <div class="online-actions">
+                <button class="online-action match" id="matchButton" type="button" data-i18n="menu.match">Подбор</button>
+
+                <div class="room-actions">
+                    <button class="online-action room-create" id="createRoomButton" type="button" data-i18n="menu.createRoom">Создать комнату</button>
+                    <button class="online-action" id="joinRoomButton" type="button" data-i18n="menu.joinRoom">Войти в комнату</button>
+                </div>
+
+                <input class="room-code-field" id="roomCodeInput" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="КОД КОМНАТЫ" data-i18n-placeholder="menu.roomCode">
+                <div class="panel-status" id="onlineStatus"></div>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal" id="ratingModal" hidden>
+        <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="ratingDialogTitle">
+            <button class="modal-close" data-close-modal type="button" aria-label="Закрыть" data-i18n-aria-label="common.close">X</button>
+            <h2 class="panel-title" id="ratingDialogTitle" data-i18n="menu.ratingTitle">РЕЙТИНГ</h2>
+
+            <div class="profile-summary">
+                <div class="profile-name" id="ratingName">АККАУНТ НЕ ВЫБРАН</div>
+                <div class="rating-line"><span data-i18n="menu.ratingLabel">Рейтинг</span> - <span id="ratingValue">---</span></div>
+                <div class="rank-line" id="ratingRank">Войдите в аккаунт</div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-cell">
+                    <span>W / L</span>
+                    <strong id="statsValue">0 / 0</strong>
+                </div>
+                <div class="stat-cell">
+                    <span>WINSTREAK</span>
+                    <strong id="streakValue">0</strong>
+                </div>
+                <div class="stat-cell">
+                    <span>BEST</span>
+                    <strong id="bestStreakValue">0</strong>
+                </div>
+                <div class="stat-cell">
+                    <span>NEXT</span>
+                    <strong id="nextRankValue">100</strong>
+                </div>
+            </div>
+
+            <div class="leaderboard-panel">
+                <div class="leaderboard-title" data-i18n="menu.leadersTitle">ТОП 5 ЛИДЕРОВ</div>
+                <div class="leaderboard" id="leaderboard"></div>
+            </div>
+
+            <div class="auth-panel" id="authPanel">
+                <label class="auth-field">
+                    <span data-i18n="menu.nick">НИК</span>
+                    <input id="authName" maxlength="14" autocomplete="username">
+                </label>
+
+                <label class="auth-field">
+                    <span data-i18n="menu.password">ПАРОЛЬ</span>
+                    <input id="authPassword" type="password" maxlength="80" autocomplete="current-password">
+                </label>
+
+                <div class="auth-buttons">
+                    <button class="auth-btn register" id="registerButton" type="button" data-i18n="menu.register">Регистрация</button>
+                    <button class="auth-btn login" id="loginButton" type="button" data-i18n="menu.login">Войти</button>
+                </div>
+            </div>
+
+            <div class="logout-area" id="logoutArea" hidden>
+                <button class="logout-btn" id="logoutButton" type="button" data-i18n="menu.logout">Выйти из аккаунта</button>
+            </div>
+
+            <div class="panel-status" id="ratingStatus"></div>
+        </section>
+    </div>
+
+    <script>
+        const PROFILE_KEY = 'pixelquest_online_profile_simple_v1';
+        const t = (key, params) => window.PQ_LANG.t(key, params);
+
+        const onlineButton = document.getElementById('onlineButton');
+        const ratingButton = document.getElementById('ratingButton');
+        const menuMessage = document.getElementById('menuMessage');
+        const onlineModal = document.getElementById('onlineModal');
+        const ratingModal = document.getElementById('ratingModal');
+        const onlineName = document.getElementById('onlineName');
+        const onlineRating = document.getElementById('onlineRating');
+        const onlineRank = document.getElementById('onlineRank');
+        const ratingName = document.getElementById('ratingName');
+        const ratingValue = document.getElementById('ratingValue');
+        const ratingRank = document.getElementById('ratingRank');
+        const statsValue = document.getElementById('statsValue');
+        const streakValue = document.getElementById('streakValue');
+        const bestStreakValue = document.getElementById('bestStreakValue');
+        const nextRankValue = document.getElementById('nextRankValue');
+        const leaderboard = document.getElementById('leaderboard');
+        const authPanel = document.getElementById('authPanel');
+        const authName = document.getElementById('authName');
+        const authPassword = document.getElementById('authPassword');
+        const registerButton = document.getElementById('registerButton');
+        const loginButton = document.getElementById('loginButton');
+        const logoutArea = document.getElementById('logoutArea');
+        const logoutButton = document.getElementById('logoutButton');
+        const ratingStatus = document.getElementById('ratingStatus');
+        const onlineStatus = document.getElementById('onlineStatus');
+        const matchButton = document.getElementById('matchButton');
+        const createRoomButton = document.getElementById('createRoomButton');
+        const joinRoomButton = document.getElementById('joinRoomButton');
+        const roomCodeInput = document.getElementById('roomCodeInput');
+
+        let onlineProfile = loadStoredProfile();
+        let syncStarted = false;
+        let lastLeaderboard = [];
+
+        // Басты мәзір онлайн профильді localStorage-дан оқиды.
+        // Бұл дерек кейін сервермен syncStoredProfile арқылы нақтыланады.
+        function loadStoredProfile(){
+            try{
+                const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+                if(saved){
+                    return normalizeProfile(saved);
+                }
+            }catch(error){
+                console.warn(error);
+            }
+
+            return null;
+        }
+
+        // Серверден немесе localStorage-дан келген профильді бір форматқа келтіреді.
+        // Сандық өрістер Number арқылы қорғалады, өйткені localStorage бәрін мәтін ретінде сақтайды.
+        function normalizeProfile(player){
+            if(!player){
+                return null;
+            }
+
+            return {
+                id:player.id || null,
+                name:String(player.name || 'PLAYER').slice(0, 14),
+                rating:Number(player.rating) || 0,
+                rank:player.rank || null,
+                wins:Number(player.wins) || 0,
+                losses:Number(player.losses) || 0,
+                winStreak:Number(player.winStreak) || 0,
+                bestWinStreak:Number(player.bestWinStreak) || 0,
+                isRegistered:Boolean(player.isRegistered)
+            };
+        }
+
+        // Профильдің тазаланған нұсқасын ғана сақтайды.
+        function saveStoredProfile(player){
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(normalizeProfile(player)));
+        }
+
+        // Аккаунттан шығу кезінде жергілікті профильді толық өшіреді.
+        function clearStoredProfile(){
+            localStorage.removeItem(PROFILE_KEY);
+            onlineProfile = null;
+        }
+
+        // Сервердегі ранг атауын ағымдағы тілдегі мәтінге ауыстырады.
+        function translateRank(rank){
+            const value = typeof rank === 'string' ? rank : rank && rank.name;
+            const map = {
+                'NO RANK':t('ranks.NO RANK'),
+                BRONZE:t('ranks.BRONZE'),
+                SILVER:t('ranks.SILVER'),
+                GOLD:t('ranks.GOLD'),
+                PLATINUM:t('ranks.PLATINUM'),
+                DIAMOND:t('ranks.DIAMOND')
+            };
+
+            return map[value] || value || t('menu.noRank');
+        }
+
+        // Келесі ранг шегін көрсетеді. Diamond сияқты соңғы рангта MAX жазылады.
+        function nextRankText(rank){
+            if(!rank || rank.next === null){
+                return 'MAX';
+            }
+
+            return rank.next;
+        }
+
+        // Онлайн ойын тек тіркелген аккаунтпен ашылады.
+        function hasRegisteredProfile(){
+            return Boolean(onlineProfile && onlineProfile.id && onlineProfile.isRegistered);
+        }
+
+        // Modal ішіндегі статус мәтінін және error стилін басқарады.
+        function setStatus(element, text, error = false){
+            element.innerText = text;
+            element.classList.toggle('error', error);
+        }
+
+        function setMenuMessage(text){
+            menuMessage.innerText = text || '';
+        }
+
+        // Басты мәзірдегі онлайн/рейтинг панельдерін профиль күйіне қарай жаңартады.
+        // Егер аккаунт жоқ болса, онлайн батырмалар locked/disabled күйінде қалады.
+        function updatePanels(){
+            const ready = hasRegisteredProfile();
+            const profile = onlineProfile || {};
+            const profileName = ready ? profile.name.toUpperCase() : t('menu.noAccount');
+            const rating = ready ? profile.rating : '---';
+            const rank = ready ? translateRank(profile.rank) : t('menu.loginPrompt');
+
+            onlineButton.classList.toggle('locked', !ready);
+            onlineButton.setAttribute('aria-disabled', ready ? 'false' : 'true');
+
+            onlineName.innerText = profileName;
+            onlineRating.innerText = rating;
+            onlineRank.innerText = ready ? rank : t('menu.noRank');
+
+            ratingName.innerText = profileName;
+            ratingValue.innerText = rating;
+            ratingRank.innerText = rank;
+            statsValue.innerText = `${profile.wins || 0} / ${profile.losses || 0}`;
+            streakValue.innerText = profile.winStreak || 0;
+            bestStreakValue.innerText = profile.bestWinStreak || 0;
+            nextRankValue.innerText = ready ? nextRankText(profile.rank) : '100';
+
+            authPanel.hidden = ready;
+            logoutArea.hidden = !ready;
+
+            matchButton.disabled = !ready;
+            createRoomButton.disabled = !ready;
+            joinRoomButton.disabled = !ready;
+
+            if(!ready && onlineProfile && onlineProfile.name){
+                authName.value = onlineProfile.name;
+            }
+        }
+
+        // Мәзірден серверге жіберілетін POST сұраулардың ортақ wrapper-і.
+        async function api(path, data){
+            const response = await fetch(path, {
+                method:'POST',
+                headers:{ 'Content-Type':'application/json' },
+                body:JSON.stringify(data || {})
+            });
+
+            const payload = await response.json();
+            if(!response.ok || payload.ok === false){
+                throw new Error(payload.error || 'SERVER ERROR');
+            }
+
+            return payload;
+        }
+
+        // LocalStorage-тағы профильді сервердегі соңғы рейтинг/статистикамен жаңартады.
+        async function syncStoredProfile(){
+            if(!onlineProfile || !onlineProfile.id){
+                updatePanels();
+                return;
+            }
+
+            try{
+                const payload = await api('/api/player', {
+                    playerId:onlineProfile.id,
+                    name:onlineProfile.name
+                });
+
+                onlineProfile = normalizeProfile(payload.player);
+                saveStoredProfile(onlineProfile);
+                updatePanels();
+            }catch(error){
+                setStatus(ratingStatus, t('menu.serverStart'), true);
+            }
+        }
+
+        // Рейтинг терезесі ашылғанда алғашқы 5 лидерді серверден алады.
+        async function loadLeaderboard(){
+            leaderboard.innerHTML = `<div class="leader-row empty">${t('menu.loading')}</div>`;
+
+            try{
+                const payload = await api('/api/leaderboard', { limit:5 });
+                lastLeaderboard = payload.leaderboard || [];
+                renderLeaderboard(lastLeaderboard);
+            }catch(error){
+                leaderboard.innerHTML = `<div class="leader-row empty">${t('menu.leadersUnavailable')}</div>`;
+            }
+        }
+
+        // Лидерлер тізімін DOM-ға салады.
+        // Бірінші орынға бөлек top-leader класс беріледі.
+        function renderLeaderboard(players){
+            leaderboard.innerHTML = '';
+
+            if(players.length === 0){
+                leaderboard.innerHTML = `<div class="leader-row empty">${t('menu.leadersEmpty')}</div>`;
+                return;
+            }
+
+            players.slice(0, 5).forEach((player, index) => {
+                const row = document.createElement('div');
+                row.className = index === 0 ? 'leader-row top-leader' : 'leader-row';
+
+                const place = document.createElement('span');
+                place.className = 'leader-place';
+                place.innerText = `${index + 1}.`;
+
+                const name = document.createElement('strong');
+                name.className = 'leader-name';
+                name.innerText = player.name;
+
+                const value = document.createElement('span');
+                value.className = 'leader-score';
+                value.innerText = `${player.rating} R | ${player.wins}/${player.losses}`;
+
+                row.appendChild(place);
+                row.appendChild(name);
+                row.appendChild(value);
+                leaderboard.appendChild(row);
+            });
+        }
+
+        // Берілген modal терезені ашады.
+        function openModal(modal){
+            modal.hidden = false;
+        }
+
+        // Барлық modal терезелерді жабады.
+        function closeModals(){
+            onlineModal.hidden = true;
+            ratingModal.hidden = true;
+        }
+
+        // Онлайн режим терезесін ашады.
+        // Аккаунт жоқ болса, қолданушыны рейтинг/кіру терезесіне бағыттайды.
+        function openOnlineModal(){
+            if(!hasRegisteredProfile()){
+                setMenuMessage(t('menu.loginPrompt'));
+                openRatingModal();
+                return;
+            }
+
+            setMenuMessage('');
+            setStatus(onlineStatus, '');
+            updatePanels();
+            openModal(onlineModal);
+        }
+
+        // Рейтинг/аккаунт терезесін ашады және лидербордты жаңартады.
+        function openRatingModal(){
+            updatePanels();
+            setStatus(ratingStatus, hasRegisteredProfile() ? t('menu.profileReady') : t('menu.loginPrompt'));
+            openModal(ratingModal);
+            loadLeaderboard();
+
+            if(!syncStarted){
+                syncStarted = true;
+                syncStoredProfile().then(loadLeaderboard);
+            }
+        }
+
+        // Тіркелу немесе кіру формасын өңдейді.
+        // kind мәні register/login endpoint таңдау үшін қолданылады.
+        async function submitAuth(kind){
+            const name = authName.value.trim();
+            const password = authPassword.value;
+
+            if(name.length < 2){
+                setStatus(ratingStatus, t('menu.nickError'), true);
+                authName.focus();
+                return;
+            }
+
+            if(password.length < 3){
+                setStatus(ratingStatus, t('menu.passwordError'), true);
+                authPassword.focus();
+                return;
+            }
+
+            registerButton.disabled = true;
+            loginButton.disabled = true;
+            setStatus(ratingStatus, kind === 'register' ? t('menu.createAccount') : t('menu.loggingIn'));
+
+            try{
+                const payload = await api(kind === 'register' ? '/api/register' : '/api/login', {
+                    name,
+                    password,
+                    playerId:onlineProfile && onlineProfile.id
+                });
+
+                onlineProfile = normalizeProfile(payload.player);
+                saveStoredProfile(onlineProfile);
+                authPassword.value = '';
+                setMenuMessage('');
+                updatePanels();
+                setStatus(ratingStatus, kind === 'register' ? t('menu.accountCreated') : t('menu.loginDone'));
+                loadLeaderboard();
+            }catch(error){
+                setStatus(ratingStatus, error.message.includes('fetch') ? t('menu.serverStart') : error.message, true);
+            }finally{
+                registerButton.disabled = false;
+                loginButton.disabled = false;
+                updatePanels();
+            }
+        }
+
+        // Жергілікті аккаунттан шығады. Сервердегі аккаунт жойылмайды.
+        function logout(){
+            clearStoredProfile();
+            authPassword.value = '';
+            setMenuMessage('');
+            setStatus(ratingStatus, t('menu.loginPrompt'));
+            updatePanels();
+        }
+
+        // online.html бетіне қажетті action параметрімен өтеді.
+        // action: auto - матч іздеу, create - бөлме ашу, join - кодпен кіру.
+        function goOnline(action){
+            if(!hasRegisteredProfile()){
+                setStatus(onlineStatus, t('menu.loginPrompt'), true);
+                return;
+            }
+
+            const params = new URLSearchParams({ action });
+
+            if(action === 'join'){
+                const code = roomCodeInput.value.replace(/\D/g, '').slice(0, 6);
+                if(code.length !== 6){
+                    setStatus(onlineStatus, t('menu.codeError'), true);
+                    roomCodeInput.focus();
+                    return;
+                }
+
+                params.set('code', code);
+            }
+
+            window.location.href = `online.html?${params.toString()}`;
+        }
+
+        onlineButton.addEventListener('click', openOnlineModal);
+        ratingButton.addEventListener('click', openRatingModal);
+        registerButton.addEventListener('click', () => submitAuth('register'));
+        loginButton.addEventListener('click', () => submitAuth('login'));
+        logoutButton.addEventListener('click', logout);
+        matchButton.addEventListener('click', () => goOnline('auto'));
+        createRoomButton.addEventListener('click', () => goOnline('create'));
+        joinRoomButton.addEventListener('click', () => goOnline('join'));
+
+        roomCodeInput.addEventListener('input', () => {
+            roomCodeInput.value = roomCodeInput.value.replace(/\D/g, '').slice(0, 6);
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(button => {
+            button.addEventListener('click', closeModals);
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', event => {
+                if(event.target === modal){
+                    closeModals();
+                }
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if(event.key === 'Escape'){
+                closeModals();
+            }
+        });
+
+        window.addEventListener('pq:langchange', () => {
+            updatePanels();
+            renderLeaderboard(lastLeaderboard);
+
+            if(!ratingModal.hidden){
+                setStatus(ratingStatus, hasRegisteredProfile() ? t('menu.profileReady') : t('menu.loginPrompt'));
+            }
+        });
+
+        updatePanels();
+        syncStoredProfile();
+    </script>
+
+</body>
+</html>

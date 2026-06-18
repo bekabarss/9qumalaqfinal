@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PixelQuest: Togyzkumalak</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="lang.js"></script>
+</head>
+
+<body class="game-page bot-page" data-title-key="bot.pageTitle">
+<div class="language-switch" data-i18n-aria-label="common.language">
+    <button type="button" data-lang-choice="kk">ҚАЗ</button>
+    <button type="button" data-lang-choice="ru">РУС</button>
+    <button type="button" data-lang-choice="en">ENG</button>
+</div>
+
+<div class="rotate-phone">
+    <div class="rotate-phone-panel">
+        <div class="rotate-phone-icon"></div>
+        <h2 data-i18n="common.rotateTitle">Телефонды бұрыңыз</h2>
+        <p data-i18n="common.rotateText">Ойын тақтасы көлденең экранға арналған.</p>
+        <small data-i18n="common.rotateHint">Жалғастыру үшін телефонды landscape режиміне бұрыңыз.</small>
+    </div>
+</div>
+
+<div class="instructions">
+    <h3 data-i18n="bot.guideTitle">PixelQuest: Guide</h3>
+    <p data-i18n="bot.guide1">1. Төменгі қатар - сіздің ұяшықтар.</p>
+    <p data-i18n="bot.guide2">2. Ұяшықты таңдап, тастарды таратыңыз.</p>
+    <p data-i18n="bot.guide3">3. Соңғы тас қарсыластың ұяшығын жұп қылса - тастар сіздікі!</p>
+</div>
+
+<h1>PIXEL QUEST</h1>
+<div class="status" id="status">СІЗДІҢ КЕЗЕГІҢІЗ</div>
+
+<div class="controls">
+    <label>
+        <input id="previewToggle" type="checkbox" checked>
+        <span data-i18n="bot.preview">Подсветка хода</span>
+    </label>
+
+    <label>
+        <span data-i18n="bot.difficulty">Сложность:</span>
+        <select id="difficultySelect">
+            <option value="easy" data-i18n="bot.easy">Easy</option>
+            <option value="normal" selected data-i18n="bot.normal">Normal</option>
+            <option value="hard" data-i18n="bot.hard">Hard</option>
+        </select>
+    </label>
+
+    <button class="small" id="resetBtn" data-i18n="bot.reset">Рестарт</button>
+    <button class="small" id="menuBtn" data-i18n="common.menu">Меню</button>
+</div>
+
+<section class="game-board-shell">
+    <div class="board board-with-center-kazans" id="board"></div>
+    <div class="kazan-center-row" aria-live="polite">
+        <div class="kazan" id="kazan0"></div>
+        <div class="kazan" id="kazan1"></div>
+    </div>
+</section>
+
+<script>
+const t = (key, params) => window.PQ_LANG.t(key, params);
+
+/* ===== Ойын күйі ===== */
+let board = Array(18).fill(9);
+let kazans = [0,0]; // [ойыншы, бот]
+let turn = 0; // 0 - ойыншы, 1 - бот
+let tuzdyks = [null, null]; 
+// tuzdyks[0] - ойыншы алған тұздық, бот жағында орналасады.
+// tuzdyks[1] - бот алған тұздық, ойыншы жағында орналасады.
+/* ===== Баптаулар ===== */
+let previewEnabled = true;
+let difficulty = 'normal';
+const STEP_FLASH_MS = 120;
+const LAST_MOVE_GLOW_MS = 3000;
+
+/* Боттың ішкі күйі */
+let botNoCaptureStreak = 0; // Бот қатарынан қанша рет тас ала алмағанын сақтайды.
+let animating = false;
+let lastMoveTimer = null;
+let stepTimers = [];
+let statusKey = 'bot.yourTurn';
+let statusParams = {};
+
+/* ----- Интерфейс элементтері ----- */
+const statusEl = document.getElementById('status');
+const previewToggle = document.getElementById('previewToggle');
+const difficultySelect = document.getElementById('difficultySelect');
+const resetBtn = document.getElementById('resetBtn');
+const menuBtn = document.getElementById('menuBtn');
+
+previewToggle.addEventListener('change', () => {
+    previewEnabled = previewToggle.checked;
+    clearPreview();
+});
+difficultySelect.addEventListener('change', () => {
+    difficulty = difficultySelect.value;
+});
+resetBtn.addEventListener('click', () => {
+    resetGame();
+});
+menuBtn.addEventListener('click', () => {
+    if(confirm(t('bot.confirmMenu'))){
+        window.location.href = 'index.html';
+    }
+});
+
+window.addEventListener('pq:langchange', () => {
+    renderStatus();
+    updateKazans();
+});
+
+function setGameStatus(key, params = {}){
+    statusKey = key;
+    statusParams = params;
+    renderStatus();
+}
+
+function renderStatus(){
+    if(statusKey === 'bot.gameOver'){
+        statusEl.innerText = t(statusKey, { winner:t(statusParams.winnerKey) });
+        return;
+    }
+
+    statusEl.innerText = t(statusKey, statusParams);
+}
+
+// Бүкіл тақтаны қайта құрады: алдымен қарсылас қатары, содан кейін ойыншы қатары салынады.
+// Әр отау жеке DOM элемент ретінде жасалады, сондықтан жүріс кезінде бір отауды ғана жаңартуға болады.
+/* ===== Тақтаны салу ===== */
+function render() {
+    const boardEl = document.getElementById('board');
+    boardEl.innerHTML = '';
+
+    // Жоғарғы қатар - бот отаулары: 17..9.
+    for (let i = 17; i >= 9; i--) {
+        let h = document.createElement('div');
+        h.className = 'hole enemy';
+        renderStones(h, board[i], i);
+        boardEl.appendChild(h);
+    }
+    // Төменгі қатар - ойыншы отаулары: 0..8.
+    for (let i = 0; i < 9; i++) {
+        let h = document.createElement('div');
+        h.className = 'hole';
+        renderStones(h, board[i], i);
+        h.onclick = () => makeMove(i);
+        h.onmouseenter = () => showPreview(i);
+        h.onmouseleave = clearPreview;
+        boardEl.appendChild(h);
+    }
+
+    updateKazans();
+}
+
+// Отаудың ішіндегі тастарды көрсетеді.
+// Егер отау тұздық болса, тас орнына арнайы белгі шығады; тас 9-дан көп болса, нақты саны бөлек жазылады.
+function renderStones(element, count, boardIndex){
+
+    element.innerHTML = '';
+
+    element.classList.toggle('tuzdyk', isTuzdyk(boardIndex));
+    element.classList.toggle('player-tuzdyk', tuzdyks[0] === boardIndex);
+    element.classList.toggle('bot-tuzdyk', tuzdyks[1] === boardIndex);
+
+    if(isTuzdyk(boardIndex)){
+        let mark = document.createElement('div');
+        mark.className = 'tuzdyk-mark';
+        mark.innerText = 'Т';
+
+        let label = document.createElement('div');
+        label.className = 'tuzdyk-label';
+        label.innerText = 'ТҰЗ';
+
+        element.appendChild(mark);
+        element.appendChild(label);
+
+        return;
+    }
+
+    let visible = Math.min(count, 9);
+
+    for(let i = 0; i < visible; i++){
+        let stone = document.createElement('div');
+        stone.className = 'stone';
+
+        element.appendChild(stone);
+    }
+
+    if(count > 9){
+        let label = document.createElement('div');
+        label.className = 'hole-count';
+        label.innerText = count;
+
+        element.appendChild(label);
+    }
+}
+
+/* ===== Алдын ала көрсету =====
+   DOM индекстерінің сәйкестігі:
+   holes[0..8] => бот қатары (17..9)
+   holes[9..17] => ойыншы қатары (0..8)
+*/
+// Таңдалған отаудан жүріс жасалғанда соңғы тас қай отауға түсетінін есептейді.
+// Бұл функция тақтаны өзгертпейді, тек алдын ала көрсету және бот есебі үшін керек.
+function getFinalIndex(idx, boardState = board) {
+    let stones = boardState[idx];
+    if (!stones || stones <= 0) return null;
+    let current = idx;
+    let toMove = (stones === 1) ? 1 : stones - 1;
+    for (let i = 0; i < toMove; i++) {
+        current = (current + 1) % 18;
+    }
+    return current;
+}
+
+function showPreview(idx) {
+    if (!previewEnabled) return;
+    if (turn !== 0) return;
+    if (board[idx] === 0) return;
+    clearPreview();
+
+    // Қазір тек соңғы отау көрсетіледі, толық жолды бөлек қосуға болады.
+    let finalIdx = getFinalIndex(idx);
+    if (finalIdx === null) return;
+
+    const holes = document.querySelectorAll('.hole');
+    let domIdx;
+    if (finalIdx >= 9) domIdx = 17 - finalIdx; // Соңғы отау бот қатарында.
+    else domIdx = 9 + finalIdx; // Соңғы отау ойыншы қатарында.
+    if (holes[domIdx]) holes[domIdx].classList.add('preview');
+}
+
+function clearPreview() {
+    document.querySelectorAll('.hole').forEach(h => h.classList.remove('preview'));
+}
+
+// Асинхронды жүрістерде қысқа кідіріс жасауға арналған көмекші функция.
+// Осы арқылы тастар бірден емес, кезекпен қозғалғандай көрінеді.
+function sleep(ms){
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Жүріс анимациясынан қалған уақытша жарықтарды тазалайды.
+// Таймерлер де өшіріледі, әйтпесе ескі анимация жаңа жүріске араласуы мүмкін.
+function clearStepHighlights(){
+    stepTimers.forEach(timer => clearTimeout(timer));
+    stepTimers = [];
+
+    document.querySelectorAll('.hole').forEach(hole => {
+        hole.classList.remove('move-step');
+    });
+}
+
+// Бір отауды қысқа уақытқа жарқыратады.
+// Тастардың жолын көзбен бақылау үшін әр қадамда шақырылады.
+function flashMoveStep(boardIndex){
+    const holes = document.querySelectorAll('.hole');
+    const hole = holes[getDomIndex(boardIndex)];
+
+    if(!hole){
+        return;
+    }
+
+    hole.classList.add('move-step');
+
+    const timer = setTimeout(() => {
+        hole.classList.remove('move-step');
+    }, STEP_FLASH_MS + 80);
+
+    stepTimers.push(timer);
+}
+
+/* ===== Ойынның аяқталуын тексеру ===== */
+function checkGameEnd() {
+    // 82 немесе одан көп тас жиналса, ойын бірден аяқталады.
+    if (kazans[0] >= 82 || kazans[1] >= 82) {
+        const winnerKey = kazans[0] > kazans[1] ? 'bot.playerWin' : 'bot.enemyWin';
+        setGameStatus('bot.gameOver', { winnerKey });
+        return true;
+    }
+
+    let playerHas = board.slice(0,9).some(x => x > 0);
+    let botHas = board.slice(9,18).some(x => x > 0);
+
+    if (!playerHas || !botHas) {
+        // Бір жақта жүріс қалмаса, қалған тастар қазандарға жиналады.
+        for (let i = 0; i < 9; i++) { kazans[0] += board[i]; board[i] = 0; }
+        for (let i = 9; i < 18; i++) { kazans[1] += board[i]; board[i] = 0; }
+
+        const winnerKey = kazans[0] > kazans[1] ? 'bot.playerWin' :
+                  kazans[1] > kazans[0] ? 'bot.enemyWin' : 'bot.draw';
+        setGameStatus('bot.gameOver', { winnerKey });
+        render();
+        return true;
+    }
+
+    return false;
+}
+
+/* ===== Жүрісті орындау =====
+   playerType: 0=ойыншы, 1=бот
+*/
+// Отаудың ішкі нөмірін қайтарады: 0..8.
+// Екі жақтағы бірдей нөмірлі отауларды салыстыру үшін керек.
+function getOtauNumber(boardIndex){
+    return boardIndex % 9; 
+    // 0 = №1, 1 = №2 ... 8 = №9
+}
+
+function isNinthHole(boardIndex){
+    return getOtauNumber(boardIndex) === 8;
+}
+
+function isOpponentHole(idx, playerType){
+    if(playerType === 0){
+        return idx >= 9 && idx <= 17; // Ойыншы бот жағына жүреді.
+    }
+
+    return idx >= 0 && idx <= 8; // Бот ойыншы жағына жүреді.
+}
+
+// Берілген отау тұздық болса, оның иесін қайтарады: 0 - ойыншы, 1 - бот.
+// Егер отау тұздық емес болса, null қайтарады.
+function getTuzdykOwner(idx){
+    if(tuzdyks[0] === idx) return 0;
+    if(tuzdyks[1] === idx) return 1;
+
+    return null;
+}
+
+function isTuzdyk(idx){
+    return getTuzdykOwner(idx) !== null;
+}
+
+// Тұздық ашуға болатын-болмайтынын барлық ресми шектеумен тексереді.
+// Мұнда қарсы жақ, №9 отау, бұрынғы тұздық және қарсыластың бірдей нөмірі ескеріледі.
+function canCreateTuzdyk(idx, playerType){
+    if(!isOpponentHole(idx, playerType)) return false;
+
+    // Әр ойыншыда бір ғана тұздық болуы мүмкін.
+    if(tuzdyks[playerType] !== null) return false;
+
+    // №9 отаудан тұздық алуға болмайды.
+    if(isNinthHole(idx)) return false;
+
+    const opponent = playerType === 0 ? 1 : 0;
+
+    // Қарсыластың тұздығымен нөмірі бірдей отаудан тұздық ашылмайды.
+    if(tuzdyks[opponent] !== null){
+        if(getOtauNumber(tuzdyks[opponent]) === getOtauNumber(idx)){
+            return false;
+        }
+    }
+
+    // Тұздық тек отауда дәл 3 тас болғанда ашылады.
+    return board[idx] === 3;
+}
+// Негізгі жүріс алгоритмі.
+// Тастарды таратады, тұздыққа түскен тастарды қазанға жібереді, соңғы отауда тұздық/алу шартын тексереді.
+async function executeMove(idx, playerType) {
+    let stones = board[idx];
+
+    if(stones <= 0) return null;
+
+    animating = true;
+    clearStepHighlights();
+    flashMoveStep(idx);
+
+    if(stones === 1){
+        board[idx] = 0;
+    }else{
+        board[idx] = 1;
+    }
+
+    updateHole(idx);
+
+    let cur = idx;
+    let toMove = stones === 1 ? 1 : stones - 1;
+
+    await sleep(120);
+
+    for(let i = 0; i < toMove; i++){
+        cur = (cur + 1) % 18;
+        flashMoveStep(cur);
+
+        let tuzdykOwner = getTuzdykOwner(cur);
+
+        if(tuzdykOwner !== null){
+            kazans[tuzdykOwner]++;
+            updateKazans();
+        }else{
+            board[cur]++;
+            updateHole(cur);
+        }
+
+        await sleep(120);
+    }
+
+    let captured = 0;
+    let createdTuzdyk = false;
+
+    // Соңғы тас кәдімгі отауға түссе, тұздық пен тас алу шарттары тексеріледі.
+    if(!isTuzdyk(cur)){
+
+        // 1) Тұздық ашу.
+        if(canCreateTuzdyk(cur, playerType)){
+            createdTuzdyk = true;
+            captured = board[cur];
+
+            tuzdyks[playerType] = cur;
+
+            await sleep(250);
+
+            kazans[playerType] += captured;
+            board[cur] = 0;
+
+            updateHole(cur);
+            updateKazans();
+
+            if(playerType === 0){
+                setGameStatus('bot.playerTuzdyk');
+            }else{
+                setGameStatus('bot.enemyTuzdyk');
+            }
+
+            await sleep(500);
+        }
+
+        // 2) Қарсы жақтағы жұп санды отаудан тас алу.
+        else if(playerType === 0){
+            if(cur >= 9 && cur <= 17 && board[cur] % 2 === 0){
+                captured = board[cur];
+
+                await sleep(250);
+
+                kazans[0] += captured;
+                board[cur] = 0;
+
+                updateHole(cur);
+                updateKazans();
+            }
+        }else{
+            if(cur >= 0 && cur <= 8 && board[cur] % 2 === 0){
+                captured = board[cur];
+
+                await sleep(250);
+
+                kazans[1] += captured;
+                board[cur] = 0;
+
+                updateHole(cur);
+                updateKazans();
+            }
+        }
+    }
+
+    updateKazans();
+
+    animating = false;
+
+    return {
+        lastIndex: cur,
+        captured,
+        createdTuzdyk
+    };
+}
+
+/* ===== Ойыншы жүрісі ===== */
+async function makeMove(idx) {
+    if (animating) return;
+    if (turn !== 0) return;
+    if (board[idx] === 0) return;
+
+    clearPreview();
+
+    await executeMove(idx, 0);
+
+    if (checkGameEnd()) return;
+
+    turn = 1;
+    setGameStatus('bot.enemyThinking');
+    // Жүріс табиғи сезілуі үшін қысқа кідіріс.
+    setTimeout(enemyMove, 600);
+}
+
+// Бот жүрісті таңдар алдында нақты тақтаны өзгертпей, жүрістің салдарын модельдейді.
+// Нәтиже ботқа "қазір қанша аламын?" және "қарсылас келесіде қанша ала алады?" деген жауап береді.
+/* ===== Көмекші есеп =====
+   Уақытша тақтада жүрісті сынап, алынатын тасты және қарсыластың келесі ең күшті жауабын есептейді.
+*/
+function simulateMoveOnBoard(origBoard, moveIdx, moverIsBot) {
+    let temp = [...origBoard];
+    let stones = temp[moveIdx];
+    if (!stones || stones <= 0) return { moverGain:0, oppMaxGain:0, finalIdx:null, createdTuzdyk: false };
+
+    temp[moveIdx] = (stones === 1) ? 0 : 1;
+    let cur = moveIdx;
+    let toMove = (stones === 1) ? 1 : stones - 1;
+    for (let i = 0; i < toMove; i++) {
+        cur = (cur + 1) % 18;
+        temp[cur]++;
+    }
+
+    let createdTuzdyk = false;
+    if (!isTuzdyk(cur) && canCreateTuzdyk(cur, moverIsBot ? 1 : 0)) {
+        createdTuzdyk = true;
+    }
+
+    let moverGain = 0;
+    if (!isTuzdyk(cur)) {
+        if (moverIsBot) {
+            if (cur >= 0 && cur <= 8 && temp[cur] % 2 === 0) moverGain = temp[cur];
+        } else {
+            if (cur >= 9 && cur <= 17 && temp[cur] % 2 === 0) moverGain = temp[cur];
+        }
+    }
+
+    // Осы уақытша күйден кейін қарсыластың ең жақсы алу мүмкіндігін іздейміз.
+    let oppRangeStart = moverIsBot ? 0 : 9;   // Қарсыластың отаулары.
+    let oppRangeEnd = moverIsBot ? 8 : 17;
+    let oppMaxGain = 0;
+    for (let opp = oppRangeStart; opp <= oppRangeEnd; opp++) {
+        if (temp[opp] <= 0) continue;
+        let t2 = [...temp];
+        let s = t2[opp];
+        t2[opp] = (s === 1) ? 0 : 1;
+        let c = opp, tmove = (s === 1) ? 1 : s - 1;
+        for (let j = 0; j < tmove; j++) { c = (c + 1) % 18; t2[c]++; }
+        if (!moverIsBot) {
+            // Қарсылас бот болса, оның алатын тасы бот қазанына түседі.
+            if (c >= 0 && c <= 8 && t2[c] % 2 === 0) oppMaxGain = Math.max(oppMaxGain, t2[c]);
+        } else {
+            // Қарсылас ойыншы болса, алынған тас ойыншы қазанына түседі.
+            if (c >= 9 && c <= 17 && t2[c] % 2 === 0) oppMaxGain = Math.max(oppMaxGain, t2[c]);
+        }
+    }
+
+    return { moverGain, oppMaxGain, finalIdx: cur, createdTuzdyk };
+}
+
+// Боттың өткен жүрісінен қалған көк/жасыл/қызыл белгілерді өшіреді.
+// Жаңа жүріс басталғанда экран таза болуы үшін қолданылады.
+function clearBotPreview(){
+    if(lastMoveTimer){
+        clearTimeout(lastMoveTimer);
+        lastMoveTimer = null;
+    }
+
+    document.querySelectorAll('.hole').forEach(h => {
+        h.classList.remove(
+            'bot-source',
+            'bot-target',
+            'safe',
+            'capture',
+            'move-step'
+        );
+    });
+}
+
+// Бот жүрісінің бастапқы және соңғы отауын көрсетеді.
+// Соңғы отау жасыл болса - қауіпсіз, қызыл болса - тас алынды немесе тұздық ашылды.
+function showLastBotMove(sourceIndex, targetIndex, captured, createdTuzdyk){
+    clearBotPreview();
+
+    const holes = document.querySelectorAll('.hole');
+    const sourceDom = getDomIndex(sourceIndex);
+    const targetDom = getDomIndex(targetIndex);
+
+    if(holes[sourceDom]){
+        holes[sourceDom].classList.add('bot-source');
+    }
+
+    if(holes[targetDom]){
+        holes[targetDom].classList.add('bot-target');
+        holes[targetDom].classList.add(captured > 0 || createdTuzdyk ? 'capture' : 'safe');
+    }
+
+    lastMoveTimer = setTimeout(clearBotPreview, LAST_MOVE_GLOW_MS);
+}
+
+// Тақта индексін DOM индексіне айналдырады.
+// Себебі массивте ойыншы отаулары 0..8, бот отаулары 9..17, ал экранда жоғарғы қатар кері бағытта көрсетіледі.
+function getDomIndex(boardIndex){
+
+    // Жоғарғы қатар (17 -> 9).
+    if(boardIndex >= 9){
+        return 17 - boardIndex;
+    }
+
+    // Төменгі қатар (0 -> 8).
+    return 9 + boardIndex;
+}
+
+// Бір ғана отауды қайта салады.
+// Толық render() шақырмай, анимация кезінде өнімді әрі жұмсақ жаңарту үшін керек.
+function updateHole(boardIndex){
+    const holes = document.querySelectorAll('.hole');
+    const domIndex = getDomIndex(boardIndex);
+
+    if(holes[domIndex]){
+        renderStones(holes[domIndex], board[boardIndex], boardIndex);
+    }
+}
+
+// Локализациядағы "ҚАЗАН: 12" мәтінінен санды алып тастап, тек атауын қалдырады.
+function kazanTitle(text, count){
+    return text.replace(new RegExp('\\s*:?\\s*' + count + '\\s*$'), '').trim();
+}
+
+// Қазанды жаңартады: атау, тастар және нақты сан.
+// Бар тастарды өшірмейді, тек жаңа тастарды қосады, сондықтан қазан толуы біртіндеп көрінеді.
+function renderKazan(element, labelText, count){
+    const safeCount = count || 0;
+
+    let label = element.querySelector('.kazan-label');
+    if(!label){
+        label = document.createElement('div');
+        label.className = 'kazan-label';
+        element.appendChild(label);
+    }
+    label.innerText = kazanTitle(labelText, safeCount);
+
+    let balls = element.querySelector('.kazan-balls');
+    if(!balls){
+        balls = document.createElement('div');
+        balls.className = 'kazan-balls';
+        element.appendChild(balls);
+    }
+
+    const visible = Math.min(safeCount, 82);
+    while(balls.children.length > visible){
+        balls.lastElementChild.remove();
+    }
+
+    const start = balls.children.length;
+    for(let i = start; i < visible; i++){
+        const ball = document.createElement('div');
+        ball.className = 'stone kazan-stone';
+        ball.style.setProperty('--stone-delay', `${(i - start) * 45}ms`);
+        balls.appendChild(ball);
+    }
+
+    let total = element.querySelector('.kazan-total');
+    if(!total){
+        total = document.createElement('div');
+        total.className = 'kazan-total';
+        element.appendChild(total);
+    }
+    total.innerText = safeCount;
+}
+
+// Екі қазанды ағымдағы ойын күйіне қарай жаңартады.
+function updateKazans(){
+    renderKazan(document.getElementById('kazan0'), t('bot.playerKazan', { count:kazans[0] }), kazans[0]);
+    renderKazan(document.getElementById('kazan1'), t('bot.enemyKazan', { count:kazans[1] }), kazans[1]);
+}
+
+/* ===== Ақылды және аздап кездейсоқ бот ===== */
+// Қиындық деңгейі боттың қаншалықты кездейсоқ ойнайтынын анықтайды.
+// Easy көбірек қателеседі, Hard көбіне ең жақсы жүрісті таңдайды.
+function getRandomnessByDifficulty() {
+    if (difficulty === 'easy') return 0.55;
+    if (difficulty === 'normal') return 0.25;
+    if (difficulty === 'hard') return 0.12;
+    return 0.25;
+}
+
+// Боттың жүріс таңдау логикасы.
+// Әр мүмкін жүрісті бағалап, пайда/қауіп/кездейсоқтық арқылы біреуін таңдайды.
+function enemyMove() {
+    // Бот жасай алатын барлық жүрістерді жинаймыз.
+    let valid = [];
+    for (let i = 9; i <= 17; i++) if (board[i] > 0) valid.push(i);
+    if (valid.length === 0) { turn = 0; setGameStatus('bot.yourTurn'); return; }
+
+    // Әр жүрісті бағалаймыз: өз пайдасын көтеріп, қарсыласқа берілетін мүмкіндікті азайтамыз.
+    let scored = [];
+    for (let move of valid) {
+        let sim = simulateMoveOnBoard(board, move, true);
+        // Негізгі факторлар.
+        let gain = sim.moverGain;          // Бот қазір қанша тас ала алады.
+        let oppGain = sim.oppMaxGain;      // Ойыншы келесі жүрісте қанша тас ала алады.
+        let stonesAtMove = board[move];
+        // Кішкентай позициялық артықшылық: соңғы тас түскен орынға қарай салмақ береді.
+        let posBias = (18 - move) * 0.02;
+        // Аздап кездейсоқтық қосу ботты тым болжамды қылмайды.
+        let jitter = Math.random() * 1.5;
+
+        // Бағалау формуласы баптауға ыңғайлы:
+        // боттың пайдасын көтереді, қарсыластың мүмкіндігін қатты азайтады.
+        let score = gain * 8 - oppGain * 6 + stonesAtMove * 0.3 + posBias + jitter;
+
+        // Бұл жүріс тас ала ма, соны бөлек белгілейміз.
+        scored.push({ move, score, gain, oppGain, finalIdx: sim.finalIdx });
+    }
+
+    // Жүрістерді ұпайы жоғарыдан төменге қарай сұрыптаймыз.
+    scored.sort((a,b) => b.score - a.score);
+
+    // Бот бірнеше жүріс тас ала алмаса, кездейсоқтықты азайтып, қауіпсіз жүріске басымдық береміз.
+    let randomness = getRandomnessByDifficulty();
+    if (botNoCaptureStreak >= 3) {
+        randomness = Math.max(0.05, randomness / 2);
+    }
+
+    // Бот толық бірсарынды болмауы үшін ең жақсы бірнеше жүрістің ішінен таңдайды.
+    let K = Math.min(4, scored.length);
+    let chosenEntry;
+    if (Math.random() < randomness) {
+        // Top-K ішінен ұпай салмағымен кездейсоқ таңдау.
+        let pool = scored.slice(0, K);
+        // Салмақ: score - minScore + кіші тұрақты мән.
+        let minS = Math.min(...pool.map(p => p.score));
+        let weights = pool.map(p => Math.max(0.001, p.score - minS + 0.5));
+        let sum = weights.reduce((a,b)=>a+b,0);
+        let r = Math.random() * sum;
+        let acc = 0;
+        for (let i=0;i<pool.length;i++){
+            acc += weights[i];
+            if (r <= acc) { chosenEntry = pool[i]; break; }
+        }
+        if (!chosenEntry) chosenEntry = pool[0];
+    } else {
+        // Күрделі режимде ең жақсы жүріс таңдалады.
+        chosenEntry = scored[0];
+    }
+
+    // Қауіпсіздік: бірінші жүріс пайдасыз әрі қарсыласқа көп тас берсе, келесі нұсқа қаралады.
+    if (chosenEntry && chosenEntry.gain === 0 && chosenEntry.oppGain >= 6 && scored.length > 1) {
+        chosenEntry = scored[1];
+    }
+
+    // Таңдалған жүрісті орындаймыз.
+    const chosen = chosenEntry.move;
+
+    clearBotPreview();
+
+    // Бот жүрісінің алдында қысқа кідіріс.
+    setTimeout(async () => {
+
+        const result = await executeMove(chosen, 1);
+
+        if(result){
+            showLastBotMove(chosen, result.lastIndex, result.captured, result.createdTuzdyk);
+        }
+
+        if(result && result.captured > 0){
+            botNoCaptureStreak = 0;
+        }else{
+            botNoCaptureStreak++;
+        }
+
+        if(!checkGameEnd()){
+            turn = 0;
+            setGameStatus('bot.yourTurn');
+        }
+
+    }, 850);
+
+    return;
+}
+
+/* ===== Ойынды қайта бастау ===== */
+// Барлық ойын күйін бастапқы қалыпқа қайтарады.
+// Бұл функция жаңа партия бастағанда да, бет алғаш ашылғанда да қолданылады.
+function resetGame() {
+    board = Array(18).fill(9);
+    kazans = [0,0];
+    tuzdyks = [null, null];
+    turn = 0;
+    botNoCaptureStreak = 0;
+    animating = false;
+    clearStepHighlights();
+    clearBotPreview();
+
+    setGameStatus('bot.yourTurn');
+
+    render();
+    updateKazans();
+}
+
+/* ===== Бастау ===== */
+resetGame();
+render();
+
+</script>
+</body>
+</html>
